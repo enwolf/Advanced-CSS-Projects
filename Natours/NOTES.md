@@ -1581,7 +1581,310 @@ Run these in separate terminals.
 - `style.css` and `style.css.map` are generated files.
 
 A successful Sass compilation replaces the generated stylesheet
-rather than merging changes into its existing contents.
+rather than merging changes into its existing contents.---
 
 > **Debugging breadcrumb:** Before investigating unexpected CSS behavior,
 > verify that the browser is actually receiving the latest compiled CSS.
+
+---
+
+## Lesson 38 — Building the Features Section
+
+**Date:** December 12, 2026
+
+### Overview
+
+The Features section introduces a reusable feature box component,
+layered backgrounds, and diagonal section boundaries using CSS
+transformations.
+
+### 1. Files Created and Modified
+
+| File | Changes |
+| :--- | :--- |
+| `index.html` | Features section markup |
+| `sass/components/_feature-box.scss` | New reusable feature box component |
+| `sass/pages/_home.scss` | Section background, skew, and overlap |
+| `sass/main.scss` | Import the new component partial |
+| `css/style.css` | Regenerated stylesheet |
+| `css/style.css.map` | Regenerated source map |
+
+The Linea Basic icon font stylesheet and its supporting font files
+were also added to the project.
+
+---
+
+### 2. Component-Oriented Architecture
+
+The Features section demonstrates how independent architectural
+layers can work together to create a complete page section.
+
+![Features section architecture](notes-assets/feature-box-architecture.svg)
+
+| Layer | Responsibility |
+| :--- | :--- |
+| `.section-features` | Section background, spacing, and diagonal presentation |
+| `.row` | Grid container |
+| `.col-1-of-4` | Column width and gutters |
+| `.feature-box` | Component appearance and interactive behavior |
+
+The feature box does not determine where it appears or how much
+space it occupies within the grid. Those responsibilities belong
+to the surrounding layout.
+
+Once the initial component was styled, creating the remaining
+three feature boxes required only repeating the HTML structure
+and changing the content.
+
+```html
+<div class="col-1-of-4">
+    <div class="feature-box">
+        <i class="feature-box__icon icon-basic-world"></i>
+
+        <h3 class="heading-tertiary u-margin-bottom-small">
+            Explore the world
+        </h3>
+
+        <p class="feature-box__text">
+            Lorem ipsum dolor sit amet.
+        </p>
+    </div>
+</div>
+```
+
+Every instance automatically receives the same styling and hover
+behavior. Future changes to `_feature-box.scss` affect all instances
+without requiring changes to their individual HTML.
+
+#### Column Width vs. Column Position
+
+Grid classes describe the width or span of a column, not its
+position within a row.
+
+Four equal-width columns therefore require four instances of
+`.col-1-of-4`, rather than progressively increasing the numerator.
+
+> **Mental model:** The section controls the surrounding presentation,
+> the grid controls the layout, and the component controls its own
+> appearance and behavior.
+
+---
+
+### 3. Icon Fonts and Gradient Styling
+
+The Linea Basic icon font provides graphical symbols as font glyphs,
+allowing them to be styled using ordinary text properties.
+
+```html
+<i class="feature-box__icon icon-basic-world"></i>
+```
+
+The two classes have independent responsibilities:
+
+- `feature-box__icon` provides shared component styling.
+- `icon-basic-world` selects the specific glyph.
+
+#### Gradient Effect
+
+The same gradient technique previously used for our secondary
+heading can also be applied to icon fonts.
+
+```scss
+background-image: linear-gradient(
+    to right,
+    $color-primary-light,
+    $color-primary-dark
+);
+background-clip: text;
+color: transparent;
+```
+
+![Gradient icon property interactions](notes-assets/gradient-icon.svg)
+
+The three properties work together:
+
+1. `background-image` creates the gradient.
+2. `background-clip: text` restricts the visible background
+   to the shape of the glyph.
+3. `color: transparent` removes the original text fill,
+   revealing the gradient beneath it.
+
+This demonstrates how an existing CSS technique can be reused
+for a different visual purpose.
+
+---
+
+### 4. Layered Backgrounds
+
+The Features section combines a semi-transparent gradient with
+a background photograph.
+
+```scss
+background-image: linear-gradient(
+    to right bottom,
+    rgba($color-primary-light, 0.8),
+    rgba($color-primary-dark, 0.8)),
+    url(../img/nat-4.jpg);
+
+background-size: cover;
+```
+
+CSS supports multiple background images separated by commas.
+The first listed background is rendered above subsequent layers.
+
+In this implementation:
+
+- The green gradient forms the upper layer.
+- The photograph forms the lower layer.
+- The gradient's alpha values allow the photograph to remain visible.
+
+Using transparency within the gradient colors avoids affecting
+the opacity of the section's contents.
+
+The same principle is used for the translucent white background
+of the feature boxes.
+
+---
+
+### 5. Parent Skew and Child Counter-Skew
+
+Unlike the header, which uses `clip-path` to create a diagonal
+bottom edge, the Features section uses a transformation.
+
+```scss
+.section-features {
+    transform: skewY(-7deg);
+
+    & > * {
+        transform: skewY(7deg);
+    }
+}
+```
+
+![Parent skew and child counter-skew](notes-assets/skew-counter-skew.svg)
+
+Applying `skewY(-7deg)` creates diagonal top and bottom edges.
+
+However, because the entire section is transformed, its contents
+are also visually skewed.
+
+Applying an equal but opposite transformation to the section's
+direct children counteracts the parent's skew, restoring the
+normal appearance of the content.
+
+In our implementation, the direct child is the grid row.
+Counter-skewing the row also corrects the appearance of the
+feature boxes contained within it.
+
+#### Clip-Path vs. Skew
+
+| Characteristic | `clip-path` | `skewY()` |
+| :--- | :--- | :--- |
+| Technique | Clips the visible area | Transforms the element's geometry |
+| Changes original layout space | No | No |
+| Distorts the content | No | Yes |
+| Requires counter-transformation | No | Yes, if content must remain upright |
+
+> **Mental model:** Skew the container to create the desired
+> section geometry, then reverse the transformation on its content.
+
+---
+
+### 6. Direct-Child and Universal Selectors
+
+The nested Sass selector:
+
+```scss
+& > * {
+    transform: skewY(7deg);
+}
+```
+
+Compiles to:
+
+```css
+.section-features > * {
+    transform: skewY(7deg);
+}
+```
+
+Each part of the selector has a distinct purpose:
+
+| Symbol | Purpose |
+| :---: | :--- |
+| `&` | References the parent Sass selector |
+| `>` | Selects direct children only |
+| `*` | Matches any element type |
+
+Using the direct-child combinator allows us to counter-skew
+the immediate children without applying additional transformations
+to every nested element.
+
+This also avoids coupling the section styling to a particular
+child class, such as `.row`.
+
+---
+
+### 7. Negative Margins and Document Flow
+
+CSS transformations change an element's visual geometry without
+changing the original space it occupies in the document flow.
+
+Consequently, skewing the Features section can expose a gap
+between it and the preceding About section.
+
+```scss
+margin-top: -10rem;
+```
+
+The negative margin pulls the Features section upward, creating
+an overlap that conceals this gap.
+
+Unlike a transformation, a negative margin affects the element's
+position within the normal layout.
+
+This is conceptually similar to the negative margin used beneath
+the clipped header, although the diagonal edges are produced
+using different techniques.
+
+#### Ultrawide Viewport Limitation
+
+During testing, we discovered that the fixed `-10rem` margin
+eventually becomes insufficient on very wide viewports.
+
+This occurs because the vertical displacement produced by a
+Y-axis skew increases as the element becomes wider, while the
+negative margin remains fixed.
+
+For a centered transform origin:
+
+```text
+Vertical displacement at either edge
+    = (section width / 2) × tan(skew angle)
+```
+
+Using the absolute magnitude of our 7-degree skew:
+
+| Section Width | Vertical Edge Displacement |
+| :--- | ---: |
+| 1280px | 79px |
+| 1920px | 118px |
+| 2560px | 157px |
+| 3440px | 211px |
+
+With our current root font size of 10px, `-10rem` provides
+100px of overlap.
+
+Once the vertical displacement exceeds that overlap, a visible
+gap can appear.
+
+A responsive margin or an alternative diagonal layout technique
+could address this limitation.
+
+For now, the instructor's implementation has been retained.
+We will revisit the issue when working on responsive design.
+
+> **Mental model:** A fixed spacing value may not adequately
+> compensate for geometry that changes with viewport width.
+
+---
