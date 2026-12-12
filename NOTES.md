@@ -1561,12 +1561,26 @@ The float-based grid remains useful to understand because it demonstrates:
 - how `calc()` can combine different CSS units
 - how pseudo-classes and attribute selectors can reduce repeated CSS
 
-## Git Commit Message Convention
-*2026-10-10*
+## Git Workflow and Best Practices
+
+*Originally documented 2026-10-10 — expanded 2026-12-12*
+
+Git is not simply a tool for uploading files to GitHub. It maintains a history of the project, allowing individual changes to be reviewed and earlier versions of the project to be recovered.
+
+A well-maintained Git history should communicate:
+
+- What changed.
+- Why the change was made.
+- Which changes belong together.
+- How the project evolved over time.
+
+### Commit Message Convention
 
 For substantial commits, use a concise subject line followed by a more detailed body describing the meaningful changes.
 
 - Keep the subject focused on the overall unit of work rather than listing individual files.
+
+- Prefer the imperative mood when writing commit subjects, using verbs such as `Add`, `Implement`, `Update`, `Fix`, `Refactor`, or `Document`.
 
 - Use specific body bullets that explain what was actually added, changed, or cleaned up.
 
@@ -1588,3 +1602,772 @@ Complete About section text layout and supporting styles
 
 - Regenerate the compiled CSS and source map
 ```
+
+Other examples from the Natours project:
+
+```text
+Add About section photo composition structure
+
+Implement interactive photo composition styling
+
+Document About section photo composition and hover effects
+
+Expand CSS box-sizing documentation with visual reference
+```
+
+Each subject describes a meaningful unit of work rather than simply identifying which files were modified.
+
+> **Mental model:** The subject tells us what the commit accomplishes. The body provides the supporting details and reasoning.
+
+### Git Working Tree, Staging Area, and Repositories
+
+Git maintains several distinct states that changes pass through during development.
+
+```text
+Working Tree
+     |
+     | git add
+     v
+Staging Area (Index)
+     |
+     | git commit
+     v
+Local Repository
+     |
+     | git push
+     v
+Remote Repository (GitHub)
+```
+
+| State              | Description                                  |
+| :----------------- | :------------------------------------------- |
+| Working tree       | Files currently being edited                 |
+| Staging area       | Changes selected for the next commit         |
+| Local repository   | Commit history stored locally                |
+| Remote repository  | Published commit history on GitHub           |
+
+#### Working Tree
+
+The working tree contains the files currently available in the project directory.
+
+When a tracked file is edited, Git recognizes that it differs from its previously committed or staged version.
+
+These changes are initially **unstaged**.
+
+New files that Git has not yet been instructed to track are considered **untracked**.
+
+#### Staging Area
+
+The staging area, also called the **index**, contains the snapshot of changes selected for the next commit.
+
+For example:
+
+```powershell
+git add Natours/index.html
+```
+
+This stages the current contents of `index.html` without automatically staging other modified files.
+
+Staging allows related changes to be grouped deliberately, even when several unrelated files have been modified during the same development session.
+
+If a file is edited again after staging, those additional edits remain unstaged until the file is staged again.
+
+#### Local Repository
+
+Creating a commit records the staged snapshot in the local Git repository.
+
+```powershell
+git commit -m "Add About section photo composition structure"
+```
+
+Once committed, those changes are part of the local project history.
+
+They are no longer considered staged changes awaiting a commit.
+
+A commit does not automatically publish changes to GitHub.
+
+#### Remote Repository
+
+Pushing publishes local commits to the remote repository.
+
+```powershell
+git push
+```
+
+Several local commits can be created before performing a single push.
+
+Git preserves each individual commit and its message when the commits are published.
+
+> **Mental model:** Staging selects changes, committing records them in local history, and pushing publishes that history.
+
+### Atomic Commits and Dependency Awareness
+
+An **atomic commit** represents one logical, self-contained unit of work.
+
+Whenever practical, each commit should leave the project in a coherent, independently buildable state.
+
+The goal is not necessarily to make every commit as small as possible. The goal is to group changes according to their purpose and dependencies.
+
+Before creating a commit, consider:
+
+- Do the selected changes accomplish one logical task?
+- Does any changed file depend on another file that has not been included?
+- Can the project still compile at this point in its history?
+- Are generated files consistent with their corresponding source files, where those generated files are tracked?
+- Does the commit message accurately describe the selected changes?
+
+#### Practical Example — Natours Photo Composition
+
+During development of the About section, the following files were changed or added:
+
+```text
+Natours/
+├── index.html
+├── sass/
+│   ├── main.scss
+│   └── components/
+│       └── _compositions.scss
+└── css/
+    ├── style.css
+    └── style.css.map
+```
+
+The new composition partial was referenced from `main.scss`:
+
+```scss
+@import "components/compositions";
+```
+
+This creates a dependency between `main.scss` and `_compositions.scss`.
+
+If the import is committed before the partial exists in the repository, that historical version of the project cannot successfully compile Sass.
+
+Although the next commit may resolve the problem, the intermediate commit remains incomplete.
+
+```text
+Commit 1
+    main.scss imports _compositions.scss
+                        |
+                        v
+                  Partial missing
+
+                  Compilation fails
+
+
+Commit 2
+    _compositions.scss is added
+                        |
+                        v
+                  Dependency resolved
+
+                  Compilation succeeds
+```
+
+A better way to group these changes would be:
+
+| File                 | Commit 1 | Commit 2 |
+| :------------------- | :------: | :------: |
+| `index.html`         |    ✓     |          |
+| `main.scss`          |          |    ✓     |
+| `_compositions.scss` |          |    ✓     |
+| `style.css`          |          |    ✓     |
+| `style.css.map`      |          |    ✓     |
+
+**Commit 1 — HTML structure**
+
+```text
+Add About section photo composition structure
+```
+
+Introduces the required HTML elements and BEM classes without introducing a missing Sass dependency.
+
+**Commit 2 — Styling implementation**
+
+```text
+Implement interactive photo composition styling
+```
+
+Introduces the Sass partial, its import, the component styling, and the regenerated CSS and source map together.
+
+Both commits remain independently buildable, even though the first does not yet contain the completed visual styling.
+
+Alternatively, all five files could be included in a single atomic commit representing the complete photo composition feature.
+
+Neither approach is inherently wrong. The appropriate grouping depends on whether the intermediate state is useful and coherent.
+
+#### Documentation Dependencies
+
+The same principle applies to documentation.
+
+When a Markdown file references a newly created SVG illustration, the Markdown changes and the SVG should normally be committed together.
+
+For example:
+
+```text
+Natours/NOTES.md
+Natours/notes-assets/composition-hover.svg
+```
+
+These belong together because the documentation depends on the illustration.
+
+Course-wide documentation and its corresponding illustration can form a separate commit:
+
+```text
+NOTES.md
+notes-assets/box-sizing.svg
+```
+
+#### Why Independently Buildable Commits Matter
+
+Each commit represents a historical snapshot of the project.
+
+Developers may return to earlier commits to:
+
+- Investigate when a bug was introduced.
+- Review the implementation of a particular feature.
+- Compare historical versions of the project.
+- Reproduce previous behavior.
+- Use tools such as `git bisect` to locate problematic changes.
+
+Keeping commits coherent and buildable makes these activities considerably easier.
+
+> **Mental model:** Group files according to their purpose and dependencies, not simply according to their file type.
+
+### Inspecting Working Tree and Staged Changes
+
+Git provides several commands for inspecting changes before creating a commit.
+
+#### Overall Repository Status
+
+```powershell
+git status
+```
+
+Displays information such as:
+
+- The currently checked-out branch.
+- Staged changes.
+- Unstaged changes.
+- Untracked files.
+- Whether the local branch is ahead of or behind its upstream branch.
+
+A more compact version is:
+
+```powershell
+git status --short
+```
+
+#### Review Unstaged Code Changes
+
+```powershell
+git diff
+```
+
+Displays changes between the working tree and the staging area.
+
+These are tracked changes that have not yet been staged.
+
+Untracked files are not included in the normal `git diff` output.
+
+To display only the affected filenames:
+
+```powershell
+git diff --name-only
+```
+
+#### Review Staged Code Changes
+
+```powershell
+git diff --staged
+```
+
+Displays changes currently staged for the next commit, compared with the latest local commit.
+
+The following command is equivalent:
+
+```powershell
+git diff --cached
+```
+
+The `--staged` and `--cached` options are synonyms in this context.
+
+#### List Staged Files
+
+```powershell
+git diff --staged --name-only
+```
+
+Displays only the filenames containing staged changes.
+
+To include the type of change:
+
+```powershell
+git diff --staged --name-status
+```
+
+#### File Change Status Codes
+
+| Code | Meaning  |
+| :--: | :------- |
+| `A`  | Added    |
+| `M`  | Modified |
+| `D`  | Deleted  |
+| `R`  | Renamed  |
+| `C`  | Copied   |
+
+The `git status --short` command can also display `??` for untracked files.
+
+#### Unstage a File Without Discarding Its Changes
+
+```powershell
+git restore --staged Natours/index.html
+```
+
+Removes the changes to the specified file from the staging area while preserving the working-tree contents.
+
+The file can then be staged again when preparing a different commit.
+
+> **Mental model:** Staging determines what goes into the next commit. Unstaging changes that selection without deleting the work.
+
+### Inspecting Local Commit History
+
+#### View Recent Commits
+
+```powershell
+git log --oneline
+```
+
+Displays an abbreviated commit hash and subject for each commit.
+
+To limit the output to the last four commits:
+
+```powershell
+git log --oneline -4
+```
+
+#### View the Files Included in Recent Commits
+
+```powershell
+git log --oneline --name-status -4
+```
+
+Displays the last four commits together with the files added, modified, deleted, or otherwise changed by each commit.
+
+#### Inspect the Latest Commit
+
+```powershell
+git show HEAD
+```
+
+Displays the latest commit message and its changes.
+
+For a shorter summary:
+
+```powershell
+git show --stat HEAD
+```
+
+`HEAD` normally identifies the commit currently checked out in the local repository.
+
+### Reviewing Local Commits Before Pushing
+
+It is possible to have a completely clean working tree while still having several local commits waiting to be pushed.
+
+For example:
+
+```text
+On branch main
+Your branch is ahead of 'origin/main' by 4 commits.
+
+nothing to commit, working tree clean
+```
+
+This means that:
+
+- All current changes have been committed locally.
+- No changes remain staged or unstaged.
+- Four local commits are not present in the recorded remote-tracking branch.
+
+The working tree being clean does **not** mean that everything has been published to GitHub.
+
+#### Refresh Remote-Tracking Information
+
+```powershell
+git fetch origin
+```
+
+Updates the local repository's information about the remote repository without merging remote changes into the current branch.
+
+For the following examples:
+
+```text
+HEAD
+    Current local commit
+
+origin/main
+    Locally recorded position of the remote main branch
+```
+
+Fetching first ensures that the comparison uses current remote-tracking information rather than an outdated snapshot.
+
+#### List All Unpublished File Changes
+
+```powershell
+git diff --name-only origin/main HEAD
+```
+
+Displays the filenames that differ between the remote-tracking branch and the current local commit.
+
+To include their modification status:
+
+```powershell
+git diff --name-status origin/main HEAD
+```
+
+Example:
+
+```text
+M       NOTES.md
+M       Natours/NOTES.md
+M       Natours/css/style.css
+M       Natours/css/style.css.map
+M       Natours/index.html
+A       Natours/notes-assets/composition-hover.svg
+A       Natours/sass/components/_compositions.scss
+M       Natours/sass/main.scss
+A       notes-assets/box-sizing.svg
+```
+
+This provides a consolidated view of the net differences between the two committed snapshots.
+
+It does not identify which individual commit changed each file.
+
+If the same file was modified in several commits, it normally appears only once in this consolidated comparison. Changes that were subsequently reversed may not appear at all.
+
+#### View Individual Unpublished Commits
+
+```powershell
+git log --oneline origin/main..HEAD
+```
+
+Displays commits reachable from the current local commit that are not reachable from `origin/main`.
+
+#### View Unpublished Commits and Their Associated Files
+
+```powershell
+git log --oneline --name-status origin/main..HEAD
+```
+
+This is particularly useful when reviewing how changes have been grouped before pushing.
+
+Example from the Natours project:
+
+```text
+9d9a3d0 Expand CSS box-sizing documentation with visual reference
+M       NOTES.md
+A       notes-assets/box-sizing.svg
+
+3ce4b44 Document About section photo composition and hover effects
+M       Natours/NOTES.md
+A       Natours/notes-assets/composition-hover.svg
+
+cd97108 Implement interactive photo composition styling
+M       Natours/css/style.css
+M       Natours/css/style.css.map
+A       Natours/sass/components/_compositions.scss
+
+3ec3bbf Add About section photo composition structure
+M       Natours/index.html
+M       Natours/sass/main.scss
+```
+
+This makes it possible to verify that each commit contains the intended files and that unrelated changes have not been accidentally grouped together.
+
+The commits are displayed in reverse chronological order by default, with the newest commit first.
+
+#### Consolidated Comparison vs Individual Commit History
+
+| Command                         | Purpose                           |
+| :------------------------------ | :-------------------------------- |
+| `git diff`                      | Inspect unstaged changes          |
+| `git diff --staged`             | Inspect changes staged for commit |
+| `git diff origin/main HEAD`     | Compare two committed snapshots   |
+| `git log origin/main..HEAD`     | Inspect unpublished commit history |
+
+The examples using `origin/main` assume that the local `main` branch is being compared with the corresponding remote-tracking branch.
+
+If the local and remote branches have diverged, the snapshot comparison may also reflect remote-side changes. Check `git status` after fetching before interpreting the differences or pushing.
+
+> **Mental model:** A diff answers what differs between two states. A log answers which commits make up the history between those states.
+
+### Recommended Commit and Push Workflow
+
+A deliberate workflow for grouping and publishing changes:
+
+```text
+Make changes
+     |
+     v
+Inspect working tree
+     |
+     v
+Identify logical groups and dependencies
+     |
+     v
+Stage the files for one commit
+     |
+     v
+Review staged changes
+     |
+     v
+Create descriptive commit
+     |
+     v
+Repeat for remaining changes
+     |
+     v
+Fetch and review unpublished commits
+     |
+     v
+Push to GitHub
+     |
+     v
+Verify repository status
+```
+
+The most important checks are performed before committing and before pushing.
+
+Before committing:
+
+```powershell
+git diff --staged --name-status
+```
+
+Before pushing:
+
+```powershell
+git fetch origin
+```
+
+```powershell
+git status
+```
+
+```powershell
+git log --oneline --name-status origin/main..HEAD
+```
+
+Publish the commits:
+
+```powershell
+git push
+```
+
+Verify the final state:
+
+```powershell
+git status
+```
+
+For a successfully synchronized branch with no remaining local changes, the expected output is:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+### Git Command Quick Reference
+
+The following commands are collected here for convenient reference and copying.
+
+#### Repository Status
+
+```powershell
+git status
+```
+
+```powershell
+git status --short
+```
+
+#### Unstaged Changes
+
+View actual changes:
+
+```powershell
+git diff
+```
+
+List affected files:
+
+```powershell
+git diff --name-only
+```
+
+#### Staged Changes
+
+View actual changes:
+
+```powershell
+git diff --staged
+```
+
+List staged filenames:
+
+```powershell
+git diff --staged --name-only
+```
+
+List staged filenames and modification status:
+
+```powershell
+git diff --staged --name-status
+```
+
+#### Commit History
+
+View recent commits:
+
+```powershell
+git log --oneline -4
+```
+
+View recent commits and their associated files:
+
+```powershell
+git log --oneline --name-status -4
+```
+
+Inspect the latest commit:
+
+```powershell
+git show HEAD
+```
+
+#### Unpublished Changes
+
+Refresh remote-tracking information:
+
+```powershell
+git fetch origin
+```
+
+List all changed files compared with the remote-tracking branch:
+
+```powershell
+git diff --name-status origin/main HEAD
+```
+
+List unpublished commits:
+
+```powershell
+git log --oneline origin/main..HEAD
+```
+
+List unpublished commits and their associated files:
+
+```powershell
+git log --oneline --name-status origin/main..HEAD
+```
+
+#### Publish Commits
+
+```powershell
+git push
+```
+
+### Git Aliases
+
+Git aliases allow frequently used commands to be assigned shorter, more memorable names.
+
+This is particularly useful for longer commands that are inconvenient to type manually.
+
+Aliases can be configured globally for the current user or locally for an individual repository.
+
+#### Global Aliases
+
+The `--global` option makes an alias available across the user's local Git repositories.
+
+For example, the following alias could be created to inspect unpublished commits and their associated files:
+
+```powershell
+git config --global alias.unpushed "log --oneline --name-status origin/main..HEAD"
+```
+
+Once configured, the equivalent command becomes:
+
+```powershell
+git unpushed
+```
+
+Another alias could provide a consolidated list of unpublished file changes:
+
+```powershell
+git config --global alias.pending "diff --name-status origin/main HEAD"
+```
+
+The equivalent command would then be:
+
+```powershell
+git pending
+```
+
+These particular aliases assume that the branch being compared is `origin/main`.
+
+They do not automatically refresh remote-tracking information, so `git fetch origin` may still be necessary before using them.
+
+#### Repository-Specific Aliases
+
+To limit an alias to the current repository, use `--local` instead of `--global`:
+
+```powershell
+git config --local alias.unpushed "log --oneline --name-status origin/main..HEAD"
+```
+
+This can be useful for commands that depend on a particular project's branch names or repository structure.
+
+#### View Configured Aliases
+
+```powershell
+git config --get-regexp "^alias\."
+```
+
+#### Remove a Global Alias
+
+```powershell
+git config --global --unset alias.unpushed
+```
+
+#### Alias Convention
+
+Aliases should make frequently used commands easier to access without obscuring their purpose.
+
+The original commands should remain documented so that the underlying Git behavior is understood.
+
+The aliases above are proposed workflow improvements and are not necessarily configured on the development machine yet.
+
+> **Mental model:** An alias is a shortcut to an existing Git command, not a new Git operation.
+
+### Overall Git Workflow Mental Model
+
+```text
+Working tree
+    What am I currently changing?
+
+Staging area
+    What am I including in my next commit?
+
+Local repository
+    What have I recorded in project history?
+
+Remote repository
+    What history have I published?
+```
+
+Good Git practices involve more than recording changes.
+
+They involve creating a meaningful, understandable, and reliable development history that can be reviewed and revisited throughout the lifetime of a project.
+
+> **Mental model:** Write commits for the developer who may need to understand your work six months from now — including your future self.
