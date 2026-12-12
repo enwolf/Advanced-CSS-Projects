@@ -1326,6 +1326,134 @@ Sass supports two comment styles with different compilation behavior:
 
 For this project, most explanatory comments should use `//` so they do not clutter the compiled CSS.
 
+## Component-Oriented CSS Architecture
+
+**Date:** December 12, 2026
+
+### Thinking in Components
+
+Rather than approaching a website as a collection of individually
+styled elements, we can approach it as a collection of reusable
+UI components.
+
+A component defines a consistent appearance and behaviour that can
+be reused throughout a website without duplicating its styling.
+
+For example, once a card component has been designed, creating
+additional cards should primarily involve changing their content
+rather than writing additional CSS.
+
+This encourages:
+
+- Reusability
+- Consistency
+- Maintainability
+- Separation of concerns
+- Reduced code duplication
+
+### Separation of Responsibilities
+
+Different architectural layers should have distinct responsibilities.
+
+| Layer | Responsibility |
+| :--- | :--- |
+| Page | Page-specific presentation and section styling |
+| Layout | Positioning, alignment, and distribution of components |
+| Components | Reusable appearance and behaviour |
+| Typography | Consistent text styling |
+| Utilities | Small, reusable styling adjustments |
+| Variables | Centralized design values |
+
+A reusable component should not unnecessarily depend on its
+surrounding layout.
+
+For example, a card component should ideally work within a float-based
+grid, Flexbox, or CSS Grid without requiring its internal styling
+to be rewritten.
+
+> **Mental model:** The layout determines where a component belongs.
+> The component determines how it looks and behaves.
+
+### Parallels with Object-Oriented Programming
+
+Although CSS is not an object-oriented programming language,
+component-oriented CSS shares several familiar design principles.
+
+| Programming Concept | CSS Architectural Parallel |
+| :--- | :--- |
+| Class definition | Reusable component styling |
+| Object instance | Individual HTML component |
+| Composition | Combining component, typography, and utility classes |
+| Encapsulation | Organizing related styles within a dedicated partial |
+| Separation of concerns | Independent layout and component responsibilities |
+| Centralized configuration | Shared Sass variables |
+
+These are conceptual parallels rather than literal equivalents.
+
+CSS classes are not programming classes, and Sass partials provide
+organizational separation rather than enforced encapsulation.
+
+However, the underlying design philosophy is similar: define reusable
+solutions, minimize unnecessary dependencies, and centralize shared
+decisions.
+
+### Centralized Design Configuration
+
+Sass variables allow shared design values to be defined in one place
+and reused throughout multiple components.
+
+```scss
+$color-primary: #55c57a;
+$color-primary-light: #7ed56f;
+$color-primary-dark: #28b485;
+```
+
+Instead of independently defining colours throughout the stylesheet,
+components reference these shared values.
+
+This creates a more consistent design and makes site-wide changes
+considerably easier to maintain.
+
+---
+
+## Thinking in Property Interactions
+
+**Date:** December 12, 2026
+
+Understanding individual CSS properties is important, but many
+visual effects emerge from the interaction of multiple properties.
+
+For example, gradient-coloured text requires three properties
+working together:
+
+```scss
+background-image: linear-gradient(to right, #7ed56f, #28b485);
+background-clip: text;
+color: transparent;
+```
+
+| Property | Contribution |
+| :--- | :--- |
+| `background-image` | Creates the gradient |
+| `background-clip` | Restricts the background to the glyph shape |
+| `color` | Removes the original text fill to reveal the gradient |
+
+Other examples include:
+
+- Positioning through `position: relative` and `position: absolute`.
+- Animating state changes through `transition` and `transform`.
+- Combining multiple background layers with transparent colours.
+- Counteracting parent transformations with child transformations.
+
+When investigating unexpected CSS behaviour, consider not only
+individual property values but also how those properties interact
+with one another and with surrounding elements.
+
+> **Mental model:** Learn properties individually, but design and
+> debug their behaviour collectively.
+
+---
+
 ## Float Layout Mechanics and Grid Math
 
 Float-based layout is an older approach to building page and component layouts. It is useful to understand because it appears in legacy CSS, even though modern layouts would usually use **Flexbox** or **CSS Grid** instead.
