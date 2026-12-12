@@ -1,0 +1,41 @@
+.feature-box {
+    // Semi-transparent white background without affecting child opacity.
+    background-color: rgba($color-white, .8);
+
+    // Base typography, internal spacing, and content alignment.
+    font-size: 1.5rem;
+    padding: 2.5rem;
+    text-align: center;
+
+    // Slightly rounded corners and a soft shadow beneath the box.
+    border-radius: 3px;
+    box-shadow: 0 1.5rem 4rem rgba($color-black, .15);
+
+    // Smoothly animates the transform when entering and leaving hover.
+    transition: transform .3s;
+
+    &__icon {
+        // Icon fonts scale using font-size, just like regular text.
+        font-size: 6rem;
+        margin-bottom: .5rem;
+
+        // Allows the icon to behave as a box while remaining inline,
+        // so it can be centered using the parent's text-align property.
+        display: inline-block;
+        
+        // Creates a left-to-right gradient behind the icon glyph.
+        background-image: linear-gradient(to right, $color-primary-light, $color-primary-dark);
+
+        // Clips the gradient to the shape of the icon.
+        background-clip: text;
+
+        // Makes the glyph transparent, revealing the clipped gradient.
+        color: transparent;
+    }
+
+    &:hover {
+        // Raises the feature box and enlarges it to 103% of its size
+        // without affecting the surrounding grid layout.
+        transform: translateY(-1.5rem) scale(1.03);
+    }
+}

@@ -2,27 +2,91 @@
        Background, spacing, and header overlap
 --------------------------------------------------*/
 
-// The header itself is 95vh tall, meaning it occupies 95% of the viewport height.
+// The header occupies 95vh, or 95% of the viewport height.
 //
 // In _header.scss:
 //
 // .header {
 //     height: 95vh;
-//
-//     // The bottom-right point of the clipped header is positioned at 75vh,
-//     // while the bottom-left point remains at 100% of the header's height.
-//     // This creates the diagonal bottom edge.
 //     clip-path: polygon(0 0, 100% 0, 100% 75vh, 0 100%);
 // }
 //
-// The difference between the header's 95vh height and the 75vh point
-// on the right side of the clip-path is 20vh.
+// The clip-path creates a diagonal bottom edge by positioning
+// the bottom-right point at 75vh while leaving the bottom-left
+// point at the full height of the header (95vh).
 //
-// A negative top margin of 20vh pulls the About section upward so it
-// overlaps the clipped-away area beneath the diagonal header edge.
+// The difference between these two points is:
+//
+//     95vh - 75vh = 20vh
+//
+// Because clip-path changes the visible shape of the header
+// without changing its original layout dimensions, the About
+// section must be pulled upward to fill the clipped-away area.
 
 .section-about {
     background-color: $color-grey-light-1;
+
+    // Provides vertical spacing around the section content.
     padding: 25rem 0;
-    margin-top: -20vh; // Pulls the About section upward beneath the clipped header.
+
+    // Pulls the section upward beneath the clipped header.
+    margin-top: -20vh;
+}
+
+
+/*--------------- Features Section ---------------
+     Layered background, skew, and section overlap
+--------------------------------------------------*/
+
+// Unlike the header, which uses clip-path to create a diagonal
+// edge, the Features section uses a CSS transform to skew the
+// entire section along the Y-axis.
+//
+// This introduces two important considerations:
+//
+// 1. Skewing the parent also visually skews its contents.
+//    Applying an equal but opposite skew to its direct children
+//    counteracts this transformation and keeps the content upright.
+//
+// 2. Transforms change an element's visual appearance without
+//    changing its original space in the document flow.
+//    A negative top margin pulls the section upward to overlap
+//    the preceding About section and prevent a visible gap.
+
+.section-features {
+    // Provides generous vertical spacing around the feature boxes.
+    padding: 20rem 0;
+
+    // Layers a semi-transparent green gradient over a photograph.
+    // The first background layer is rendered above the second.
+    background-image: linear-gradient(
+        to right bottom,
+        rgba($color-primary-light, 0.8),
+        rgba($color-primary-dark, 0.8)),
+        url(../img/nat-4.jpg);
+
+    // Scales the background to cover the entire section while
+    // preserving the photograph's aspect ratio.
+    background-size: cover;
+
+    // Skews the entire section, creating diagonal top and bottom edges.
+    transform: skewY(-7deg);
+
+    // Pulls the section upward to overlap the About section.
+    // This fixed value may require adjustment on very wide viewports.
+    margin-top: -10rem;
+
+    // Selects every direct child of the Features section.
+    //
+    // & represents .section-features
+    // > selects direct children only
+    // * matches any element
+    //
+    // Compiles to: .section-features > *
+    //
+    // The opposite skew counteracts the parent's transformation,
+    // keeping the grid and its feature boxes visually upright.
+    & > * {
+        transform: skewY(7deg);
+    }
 }
