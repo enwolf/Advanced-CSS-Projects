@@ -1414,3 +1414,174 @@ Added:
 - `$default-font-size: 1.6rem`
 
 Also cleaned up Sass comments so source-only organizational notes use `//`, while useful major section headings remain visible in the compiled CSS.
+
+## About Section — Interactive Photo Composition
+*2026-12-12*
+
+Completed the About section by adding three overlapping photographs
+with interactive hover effects.
+
+### Component Structure
+
+Created `components/_compositions.scss` and registered it in `main.scss`:
+
+```scss
+@import "components/compositions";
+```
+
+The component follows our existing BEM naming convention:
+
+- `.composition` — parent container.
+- `.composition__photo` — shared photograph styling.
+- `--p1`, `--p2`, and `--p3` — individual positioning modifiers.
+
+### Positioning and Hover Effects
+
+- `position: relative` establishes the positioning context.
+- `position: absolute` allows the photographs to overlap.
+- `width: 55%` provides flexible sizing relative to the container.
+- Increasing `z-index` brings the hovered photograph to the foreground.
+- `scale()` and `translateY()` enlarge and slightly lift the photograph.
+- `outline-offset` creates spacing between the photograph and its outline
+  without affecting the surrounding layout.
+
+### Parent Hover and `:not()`
+
+The hovered photograph is enlarged using its own hover rule:
+
+```scss
+&__photo {
+    &:hover {
+        transform: scale(1.05) translateY(-.5rem);
+    }
+}
+```
+
+However, we also want the other photographs to shrink slightly,
+further emphasizing the photograph currently being hovered.
+
+This is accomplished using a separate rule inside `.composition`:
+
+```scss
+&:hover &__photo:not(:hover) {
+    transform: scale(.95);
+}
+```
+
+Both occurrences of `&` refer to the enclosing `.composition`
+selector.
+
+Sass compiles this into:
+
+```css
+.composition:hover .composition__photo:not(:hover) {
+    transform: scale(0.95);
+}
+```
+![Photo composition hover states](notes-assets/composition-hover.svg)
+
+#### Breaking Down the Selector
+
+- `.composition:hover` checks whether the parent composition is
+  being hovered. Hovering one of its photographs also activates
+  the parent's hover state.
+
+- The space between the selectors represents a descendant
+  relationship. We are targeting photographs inside the
+  hovered composition, not the composition itself.
+
+- `.composition__photo` targets the individual photographs.
+
+- `:not(:hover)` excludes any photograph that is itself
+  currently being hovered.
+
+The `:not()` pseudo-class allows us to select elements that
+do not match a particular selector or condition.
+
+In this case:
+
+```css
+.composition__photo:not(:hover)
+```
+
+means:
+
+"Select photographs that are not currently being hovered."
+
+However, adding the parent's hover condition ensures that this
+only happens while the composition is being hovered.
+
+Without `.composition:hover`, every photograph that was not
+being hovered would remain permanently scaled down.
+
+#### How the Two Hover Rules Work Together
+
+When hovering over Photo 1:
+
+- Photo 1 matches its own `:hover` rule and grows to 105%.
+- Photo 2 matches `:not(:hover)` and shrinks to 95%.
+- Photo 3 matches `:not(:hover)` and shrinks to 95%.
+
+When the pointer leaves the composition, neither hover rule
+applies and all photographs return to their original size.
+
+If the composition itself is hovered but no individual
+photograph is hovered, all three photographs match the
+shrinking rule.
+
+Because `transition` is declared on the base photograph
+style, these changes animate smoothly in both directions.
+
+The interaction is achieved entirely through CSS without
+JavaScript or additional state classes.
+
+> **Mental model:** Use the parent's state to activate a group
+> behavior, then use `:not()` to exclude individual elements
+> from that behavior.
+
+### Modern Browser Outline Rendering
+
+The course uses `border-radius: 2px`, but modern Chrome renders
+offset outlines differently from the older browser used in the course.
+
+Our testing confirmed:
+
+- `0px` — square outline.
+- `0.1px` — rounded outline.
+- `2px` — rounded outline.
+
+Even a very small positive border radius produces noticeably
+rounded outline corners when combined with the large outline offset.
+
+We deliberately retained `border-radius: 0` because we prefer the
+square outline and do not need additional markup to achieve it.
+
+> **Project note:** Identical CSS can produce different visual
+> results in older and newer browsers.
+
+### Debugging Breadcrumb — Sass Compilation
+
+Live Server was detecting changes, but the Sass compiler was not
+updating the generated stylesheet.
+
+Comparing the SCSS source, compiled CSS, and computed properties
+in DevTools helped identify the problem.
+
+Both development processes must remain running:
+
+```bash
+npm run compile:sass
+npm start
+```
+
+Run these in separate terminals.
+
+- Sass watches and compiles the SCSS source.
+- Live Server serves and refreshes the page.
+- `style.css` and `style.css.map` are generated files.
+
+A successful Sass compilation replaces the generated stylesheet
+rather than merging changes into its existing contents.
+
+> **Debugging breadcrumb:** Before investigating unexpected CSS behavior,
+> verify that the browser is actually receiving the latest compiled CSS.
