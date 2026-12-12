@@ -697,86 +697,138 @@ color: initial;
 
 ## Box Model: `content-box` vs `border-box`
 
-The two box model diagrams make the difference between the default `content-box` model and `border-box` much clearer.
+The `box-sizing` property determines whether the declared width and height of an element describe only its content area or also include its padding and borders.
 
-With the default `content-box` model:
+![Comparison of content-box and border-box sizing](notes-assets/box-sizing.svg)
+
+### `content-box` — Default Sizing Model
+
+With the default `content-box` model, the declared width applies only to the content area. Padding and borders are added outside that width.
 
 ```text
-specified width
+declared width
 = content width
 
-total width
-= border + padding + specified width + padding + border
+total box width
+= left border + left padding + content width + right padding + right border
 ```
 
 For example:
 
 ```css
+box-sizing: content-box;
 width: 300px;
 padding: 20px;
 border: 5px solid;
 ```
 
-produces:
+The horizontal dimensions become:
 
 ```text
-5px border
-+ 20px padding
-+ 300px content
-+ 20px padding
-+ 5px border
-= 350px total width
+  5px  left border
+ 20px  left padding
+300px  content
+ 20px  right padding
+  5px  right border
+-----
+350px  total box width
 ```
 
-With:
+The element's total width is therefore larger than its declared width.
+
+### `border-box` — Inclusive Sizing Model
+
+With `border-box`, the declared width includes the content, padding, and borders.
+
+Using the same CSS declarations:
 
 ```css
 box-sizing: border-box;
+width: 300px;
+padding: 20px;
+border: 5px solid;
 ```
 
-the meaning of the specified width changes:
+The meaning of the declared width changes:
 
 ```text
-specified width
-= content + padding + border
+declared width
+= content width + horizontal padding + horizontal borders
 ```
 
-So the same example becomes:
+Instead of adding the padding and borders to the declared width, the browser subtracts them from the available content space:
 
 ```text
-300px total width
-- 40px horizontal padding
-- 10px horizontal border
-= 250px content width
+ 300px  declared box width
+- 40px  horizontal padding (20px × 2)
+- 10px  horizontal borders (5px × 2)
+------
+ 250px  available content width
 ```
 
-A useful mental model is:
+The element's total width remains `300px`, but its content area becomes smaller to accommodate the padding and borders.
+
+An important distinction is that `border-box` does **not** remove or reduce padding and borders in this example. It includes them within the declared width rather than adding them on top of it.
+
+### Quick Comparison
+
+Both examples use identical width, padding, and border declarations. Only the `box-sizing` property changes.
+
+| Measurement            |   `content-box`   |   `border-box`    |
+|:-----------------------|:-----------------:|:-----------------:|
+| **Declared width**     |       300px       |       300px       |
+| Content width          |       300px       |       250px       |
+| Padding (left + right) |  20 + 20 = 40px   |  20 + 20 = 40px   |
+| Border (left + right)  |   5 + 5 = 10px    |   5 + 5 = 10px    |
+| **Total box width**    |     **350px**     |     **300px**     |
+
+
+### Horizontal and Vertical Calculations
+
+Remember that padding and borders contribute to both sides of a dimension:
+
+```text
+Horizontal:
+    left padding + right padding
+    left border  + right border
+
+Vertical:
+    top padding + bottom padding
+    top border  + bottom border
+```
+
+The same box-sizing principles apply to both `width` and `height`.
+
+Margins remain outside the border box in both sizing models and are not included in the declared width or height.
+
+### Why Prefer `border-box`?
+
+When designing layouts, it is generally easier to work with predictable element dimensions.
+
+For example, if a column is intended to occupy `300px` of horizontal space, adding padding or borders should not unexpectedly increase its overall width.
+
+With `border-box`, the browser adjusts the available content space instead.
+
+This makes calculating column widths, spacing, and component dimensions considerably more intuitive.
+
+### Mental Model
 
 ```text
 content-box
-width means:
-"make my CONTENT this wide"
+    "Make my CONTENT this wide."
+
+    Declared width + padding + borders
+    = total box width
+
 
 border-box
-width means:
-"make my WHOLE BOX this wide"
+    "Make my WHOLE BOX this wide."
+
+    Declared width - padding - borders
+    = available content width
 ```
 
-In both models, margin remains outside the box:
-
-```text
-content + padding + border
-= box
-
-margin
-= outside the box
-```
-
-One important detail from the `border-box` diagram: the padding and border terms being crossed out does **not** mean padding and borders disappear.
-
-It means they are no longer added **on top of** the specified width because they are already included inside it.
-
-> **Mental model:** `border-box` does not remove padding or borders; it makes the browser fit them inside the width or height you specified.
+> **Mental model:** With `content-box`, the declared width determines the content width, and the box grows around it. With `border-box`, the declared width determines the box width, and the available content space adjusts to fit inside it.
 
 ## BEM Naming
 

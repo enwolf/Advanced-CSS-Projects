@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="620" viewBox="0 0 820 620" role="img" aria-labelledby="title desc">
+  <title id="title">CSS box-sizing: content-box versus border-box</title>
+  <desc id="desc">Both boxes have declared width 300 pixels, padding 20 pixels per side and border 5 pixels per side. Content-box has 300 pixels of content and 350 pixels total. Border-box has 250 pixels of content and 300 pixels total. Horizontal dimensions are drawn to the same scale.</desc>
+  <defs>
+    <style>
+      text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #253448; }
+      .heading { font-size: 23px; font-weight: 700; }
+      .sub { font-size: 13px; fill: #526176; }
+      .panel { fill: #f8fafc; stroke: #d7e0e8; }
+      .mode { font-family: ui-monospace, Consolas, monospace; font-size: 19px; font-weight: 700; }
+      .label { font-size: 13px; font-weight: 600; }
+      .content-label { font-size: 17px; font-weight: 700; fill: #173951; }
+      .measure { stroke: #45566b; stroke-width: 1.3; fill: none; }
+      .leader { stroke: #64748b; stroke-width: 1.2; fill: none; }
+      .declared { stroke: #14704b; stroke-width: 1.7; fill: none; }
+      .declared-text { fill: #146344; font-size: 14px; font-weight: 700; }
+      .total { font-size: 15px; font-weight: 700; }
+      .formula { font-family: ui-monospace, Consolas, monospace; font-size: 13px; fill: #45566b; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="820" height="620" rx="16" fill="#ffffff" stroke="#d7e0e8"/>
+  <text x="24" y="34" class="heading">CSS box-sizing</text>
+  <text x="24" y="56" class="sub">Same CSS: width: 300px; padding: 20px; border: 5px solid;</text>
+  <g transform="translate(24 68)">
+    <rect width="15" height="15" rx="2" fill="#a7d0ee"/><text x="22" y="12" class="label">Content</text>
+    <rect x="110" width="15" height="15" rx="2" fill="#b8dca5"/><text x="132" y="12" class="label">Padding</text>
+    <rect x="223" width="15" height="15" rx="2" fill="#ecc37e"/><text x="245" y="12" class="label">Border</text>
+    <path d="M333 3 V11 H355 V3" class="declared"/><text x="363" y="12" class="label">Declared width</text>
+  </g>
+  <!-- Horizontal scale: 1 CSS px = 1.6 SVG units, in both panels. -->
+  <g transform="translate(16 98)">
+    <rect width="788" height="235" rx="10" class="panel"/>
+    <text x="16" y="27" class="mode">content-box</text>
+    <text x="772" y="27" text-anchor="end" class="sub">Width describes the content only.</text>
+    <!-- Outer = 560; inner padding box = 544; content = 480. -->
+    <rect x="114" y="101" width="560" height="72" fill="#ecc37e"/>
+    <rect x="122" y="109" width="544" height="56" fill="#b8dca5"/>
+    <rect x="154" y="120" width="480" height="34" fill="#a7d0ee"/>
+    <text x="394" y="142" text-anchor="middle" class="content-label">300px content</text>
+    <path d="M154 97 V88 H634 V97" class="declared"/>
+    <text x="394" y="82" text-anchor="middle" class="declared-text">Declared width: 300px</text>
+    <path d="M118 104 V47 H74 M138 116 V69 H98 M670 104 V47 H714 M650 116 V69 H690" class="leader"/>
+    <text x="70" y="51" text-anchor="end" class="label">5px</text><text x="94" y="73" text-anchor="end" class="label">20px</text>
+    <text x="718" y="51" class="label">5px</text><text x="694" y="73" class="label">20px</text>
+    <path d="M114 179 V187 H674 V179" class="measure"/>
+    <text x="394" y="205" text-anchor="middle" class="total">350px total box width</text>
+    <text x="394" y="223" text-anchor="middle" class="formula">5 + 20 + 300 + 20 + 5 = 350px</text>
+  </g>
+  <g transform="translate(16 345)">
+    <rect width="788" height="235" rx="10" class="panel"/>
+    <text x="16" y="27" class="mode">border-box</text>
+    <text x="772" y="27" text-anchor="end" class="sub">Width includes content, padding and border.</text>
+    <!-- Outer = 480; inner padding box = 464; content = 400. -->
+    <rect x="154" y="101" width="480" height="72" fill="#ecc37e"/>
+    <rect x="162" y="109" width="464" height="56" fill="#b8dca5"/>
+    <rect x="194" y="120" width="400" height="34" fill="#a7d0ee"/>
+    <text x="394" y="142" text-anchor="middle" class="content-label">250px content</text>
+    <path d="M154 97 V88 H634 V97" class="declared"/>
+    <text x="394" y="82" text-anchor="middle" class="declared-text">Declared width: 300px</text>
+    <path d="M158 104 V47 H114 M178 116 V69 H138 M630 104 V47 H674 M610 116 V69 H650" class="leader"/>
+    <text x="110" y="51" text-anchor="end" class="label">5px</text><text x="134" y="73" text-anchor="end" class="label">20px</text>
+    <text x="678" y="51" class="label">5px</text><text x="654" y="73" class="label">20px</text>
+    <path d="M154 179 V187 H634 V179" class="measure"/>
+    <text x="394" y="205" text-anchor="middle" class="total">300px total box width</text>
+    <text x="394" y="223" text-anchor="middle" class="formula">300 - (2 × 20) - (2 × 5) = 250px content</text>
+  </g>
+  <text x="24" y="604" class="sub">Horizontal dimensions share the same scale. Height is illustrative. Margins are outside both boxes.</text>
+</svg>
