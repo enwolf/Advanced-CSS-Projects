@@ -1,0 +1,77 @@
+// Card component.
+//
+// Contains the card structure, front and back faces, visual variants,
+// and three-dimensional rotation behavior.
+
+
+/*---------------- Card Component ----------------
+       Card faces, perspective, and 3D rotation
+--------------------------------------------------*/
+
+.card {
+    // Establishes the viewing perspective for the child elements.
+    // Smaller values exaggerate the 3D effect; larger values flatten it.
+    perspective: 150rem;
+
+    // Provides the positioning reference for both card faces.
+    position: relative;
+
+    // Absolutely positioned children do not contribute to the parent's
+    // height, so the card must explicitly reserve its own layout space.
+    height: 50rem;
+
+    &__side {
+        color: #fff;
+        font-size: 2rem;
+        height: 50rem;
+
+        // Smoothly animates the card faces when entering and leaving hover.
+        transition: all 0.8s ease;
+
+        // Removes both faces from normal document flow and positions
+        // them directly on top of each other within the card container.
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+
+        // Hides the reverse (mirrored) surface of each element when
+        // it rotates away from the viewer.
+        backface-visibility: hidden;
+
+        border-radius: 3px;
+        box-shadow: $box-shadow-medium;
+
+        &--front {
+            background-color: $color-white;
+        }
+
+        &--back {
+            // Initially faces away from the viewer, making it invisible
+            // because backface-visibility is hidden.
+            transform: rotateY(180deg);
+
+            // Gradient variation for the first tour card.
+            &-1 {
+                background-image: linear-gradient(
+                    to right bottom,
+                    $color-secondary-light,
+                    $color-secondary-dark
+                );
+            }
+        }
+    }
+
+    // Hovering over the parent rotates its child faces rather than
+    // the container itself, preserving a stable hover area.
+
+    // Rotates the front face away from the viewer.
+    &:hover &__side--front {
+        transform: rotateY(180deg);
+    }
+
+    // Simultaneously rotates the back face toward the viewer.
+    &:hover &__side--back {
+        transform: rotateY(0);
+    }
+}
