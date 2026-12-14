@@ -26,7 +26,7 @@
         height: 50rem;
 
         // Smoothly animates the card faces when entering and leaving hover.
-        transition: all 0.8s ease;
+        transition: all .8s ease;
 
         // Removes both faces from normal document flow and positions
         // them directly on top of each other within the card container.
@@ -67,7 +67,7 @@
 
     // Rotates the front face away from the viewer.
     &:hover &__side--front {
-        transform: rotateY(180deg);
+        transform: rotateY(-180deg);
     }
 
     // Simultaneously rotates the back face toward the viewer.
