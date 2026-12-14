@@ -16,7 +16,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "compile:sass": "sass Natours/sass/main.scss Natours/css/style.css --watch",
+    "compile:sass": "sass Natours/sass/main.scss Natours/css/style.css --watch --silence-deprecation=import",
      "start": "live-server Natours"
   },
   "devDependencies": {
