@@ -9,7 +9,7 @@
 
     // Slightly rounded corners and a soft shadow beneath the box.
     border-radius: 3px;
-    box-shadow: 0 1.5rem 4rem rgba($color-black, .15);
+    box-shadow: $box-shadow-light;
 
     // Smoothly animates the transform when entering and leaving hover.
     transition: transform .3s;
