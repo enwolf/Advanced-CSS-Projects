@@ -8,6 +8,10 @@
        Card faces, perspective, and 3D rotation
 --------------------------------------------------*/
 
+
+// ---------------- Card Functionality ----------------
+// Card dimensions, face positioning, and 3D rotation behavior.
+
 .card {
     // Establishes the viewing perspective for the child elements.
     // Smaller values exaggerate the 3D effect; larger values flatten it.
@@ -18,12 +22,10 @@
 
     // Absolutely positioned children do not contribute to the parent's
     // height, so the card must explicitly reserve its own layout space.
-    height: 50rem;
+    height: 52rem; //must match height in __side
 
     &__side {
-        color: #fff;
-        font-size: 2rem;
-        height: 50rem;
+        height: 52rem; //must match height in .card
 
         // Smoothly animates the card faces when entering and leaving hover.
         transition: all .8s ease;
@@ -40,6 +42,7 @@
         backface-visibility: hidden;
 
         border-radius: 3px;
+        overflow: hidden; //hides the image that is overflowing the parent specificly in the corners, so this way anything overflowing the parent container is now hidden.
         box-shadow: $box-shadow-medium;
 
         &--front {
@@ -53,11 +56,7 @@
 
             // Gradient variation for the first tour card.
             &-1 {
-                background-image: linear-gradient(
-                    to right bottom,
-                    $color-secondary-light,
-                    $color-secondary-dark
-                );
+                background-image: $gradient-secondary;
             }
         }
     }
@@ -74,4 +73,89 @@
     &:hover &__side--back {
         transform: rotateY(0);
     }
+
+    // ---------------- Front Face Styling ----------------
+    // Tour imagery, decorative headings, and tour information.
+    
+    // Layered background imagery with colour treatments
+    // and an angled lower clipping boundary.
+    &__picture {
+        background-size: cover; //I forget exactly what cover does here, but its a rule we want for all images so we set it to the parent so that childs --1 --2 --3 will all inharit.
+        height: 23rem;
+        
+        // Blends the gradient layer with the photograph.
+        // Similar to Photoshop's layer blending modes.
+        background-blend-mode: screen;
+        clip-path: polygon(0 0, 100% 0 , 100% 85%, 0 100%); // we should make note of how the pologyon coordiantes work, this is a good section to make notes on we have used it before but a graphic might be good with this one
+                                                            //also since its a clip path i'm guessing the little triangle were making is cliping out the image section of the card and allowing the white below to come out.
+        
+        &--1 {
+            background-image: $gradient-secondary,
+            url(../img/nat-5.jpg); //aussming this will be css once compiled from sass and must move out level up from the css folder then into the images folder for the url target
+        }
+
+        &--2 {
+            background-image: url(../img/nat-5.jpg);
+        }
+
+        &--3 {
+            background-image: url(../img/nat-5.jpg);
+        }
+    }
+    
+    // Positions the decorative tour heading over the photograph.
+    &__heading {
+        font-size: 2.8rem;
+        font-weight: 300;
+        text-transform: uppercase;
+        text-align: right;
+        color: $color-white;
+        position:absolute;
+        top: 12rem;
+        right: 2rem;
+        width: 75%;
+
+
+
+    }
+    //this part makes sense in html but i'm not exactly 100  this one is a little fuzzy i kno wwhere using the padding to make sure the width in the previuos rule provides a line break but.....yah 
+    &__heading-span {
+        padding: 1rem 1.5rem;
+        box-decoration-break: clone;// i understand this is giving us a bit of a line break (psudo line break?) but clone does not make a lot of
+
+        &--1 {
+            background-image: linear-gradient(to right bottom, 
+            rgba($color-secondary-light, .85),
+            rgba($color-secondary-dark, .85)
+            );
+        }
+    }
+
+
+    // Displays tour information as a centered list with
+    // separators between items.
+    &__details {
+        padding: 3rem; //starting padding we add a bit more to this might just want to double check later why exactly we put this on the parent 
+        
+        ul {
+            list-style: none;
+            width: 80%;
+            margin: 0 auto; //0 top and bottom auto left and right
+            
+            li {
+                text-align: center;
+                font-size: 1.5rem;
+                padding: 1rem;
+                
+                // Add separators between list items without
+                // adding an unnecessary border below the final item.
+                &:not(:last-child)
+                {
+                    border-bottom: 1px solid $color-grey-light-2;
+                }
+            }
+        }
+    }
 }
+
+//useful  image website Unsplash, great for free images and where the instructor found alot of images for this design. 

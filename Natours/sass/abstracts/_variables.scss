@@ -12,10 +12,12 @@ $color-tertiary-light: #2998ff;
 $color-tertiary-dark: #5643fa;
 
 $color-grey-light-1: #f7f7f7;
+$color-grey-light-2: #eee;
 
 $color-grey-dark: #777;
 $color-white: #fff;
 $color-black: #000;
+
 
 
 // ---------------- Font Sizes ----------------
@@ -37,5 +39,27 @@ $gutter-horizontal: 6rem;
 $box-shadow-light: 0 1.5rem 4rem rgba($color-black, .15);
 $box-shadow-medium: 0 1.5rem 4rem rgba($color-black, .4);
 $box-shadow-heavy: 0 2.5rem 4rem rgba($color-black, .5);
+
+// ---------------- Gradients ----------------
+// Reusable gradient definitions based on the project's colour palettes.
+// Maintains visual consistency across card faces and image overlays.
+
+$gradient-primary: linear-gradient(
+    to right bottom,
+    $color-primary-light,
+    $color-primary-dark
+);
+
+$gradient-secondary: linear-gradient(
+    to right bottom,
+    $color-secondary-light,
+    $color-secondary-dark
+);
+
+$gradient-tertiary: linear-gradient(
+    to right bottom,
+    $color-tertiary-light,
+    $color-tertiary-dark
+);
 
 
