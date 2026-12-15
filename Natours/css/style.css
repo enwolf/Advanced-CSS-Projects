@@ -1,3 +1,6 @@
+/*---------------- Project Variables ----------------
+     Shared design values and layout measurements
+-----------------------------------------------------*/
 /*---------------- Global Reset ----------------
         Removes default browser spacing
 ------------------------------------------------*/
@@ -137,6 +140,9 @@ body {
     transform: translate(0);
   }
 }
+/*---------------- Utility Classes ----------------
+       Reusable alignment and spacing helpers
+---------------------------------------------------*/
 .u-center-text {
   text-align: center;
 }
@@ -153,12 +159,20 @@ body {
   margin-bottom: 8rem;
 }
 
+.u-margin-top-big {
+  margin-top: 8rem;
+}
+
+.u-margin-top-huge {
+  margin-top: 10rem;
+}
+
 /*---------------- Button Components ----------------
        Button states, variants, and interactions
 -----------------------------------------------------*/
-/* Standard Button
-   Full CTA button with variants, interaction states,
-   pseudo-element effects, and entrance animation. */
+/*---------------- Standard Button ----------------
+     Variants, interaction states, and animation
+---------------------------------------------------*/
 .btn:link, .btn:visited {
   text-transform: uppercase;
   text-decoration: none;
@@ -188,6 +202,13 @@ body {
 .btn--white::after {
   background-color: #fff;
 }
+.btn--green {
+  background-color: #55c57a;
+  color: #fff;
+}
+.btn--green::after {
+  background-color: #55c57a;
+}
 .btn::after {
   content: "";
   display: inline-block;
@@ -205,9 +226,9 @@ body {
   animation-fill-mode: backwards;
 }
 
-/* Text Button
-   Inline link-style button with custom underline,
-   hover lift, shadow, and active state. */
+/*---------------- Text Button ----------------
+     Custom underline and interaction states
+-----------------------------------------------*/
 .btn-text:link, .btn-text:visited {
   font-size: 1.6rem;
   color: #55c57a;
@@ -312,6 +333,12 @@ body {
 .card__side--back-1 {
   background-image: linear-gradient(to right bottom, #ffb900, #ff7740);
 }
+.card__side--back-2 {
+  background-image: linear-gradient(to right bottom, #7ed56f, #28b485);
+}
+.card__side--back-3 {
+  background-image: linear-gradient(to right bottom, #2998ff, #5643fa);
+}
 .card:hover .card__side--front {
   transform: rotateY(-180deg);
 }
@@ -328,10 +355,10 @@ body {
   background-image: linear-gradient(to right bottom, #ffb900, #ff7740), url(../img/nat-5.jpg);
 }
 .card__picture--2 {
-  background-image: url(../img/nat-5.jpg);
+  background-image: linear-gradient(to right bottom, #7ed56f, #28b485), url(../img/nat-6.jpg);
 }
 .card__picture--3 {
-  background-image: url(../img/nat-5.jpg);
+  background-image: linear-gradient(to right bottom, #2998ff, #5643fa), url(../img/nat-7.jpg);
 }
 .card__heading {
   font-size: 2.8rem;
@@ -351,6 +378,12 @@ body {
 .card__heading-span--1 {
   background-image: linear-gradient(to right bottom, rgba(255, 185, 0, 0.85), rgba(255, 119, 64, 0.85));
 }
+.card__heading-span--2 {
+  background-image: linear-gradient(to right bottom, rgba(126, 213, 111, 0.85), rgba(40, 180, 133, 0.85));
+}
+.card__heading-span--3 {
+  background-image: linear-gradient(to right bottom, rgba(41, 152, 255, 0.85), rgba(86, 67, 250, 0.85));
+}
 .card__details {
   padding: 3rem;
 }
@@ -366,6 +399,26 @@ body {
 }
 .card__details ul li:not(:last-child) {
   border-bottom: 1px solid #eee;
+}
+.card__cta {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90%;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.card__price-box {
+  color: #fff;
+  margin-bottom: 8rem;
+}
+.card__price-only {
+  font-size: 1.4rem;
+  text-transform: uppercase;
+}
+.card__price-value {
+  font-size: 6rem;
+  font-weight: 100;
 }
 
 /*---------------- Float Grid Layout ----------------
@@ -463,7 +516,7 @@ body {
 --------------------------------------------------*/
 .section-tours {
   background-color: #f7f7f7;
-  padding: 25rem 0 50rem 0;
+  padding: 25rem 0 15rem 0;
   margin-top: -10rem;
 }
 

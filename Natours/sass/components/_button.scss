@@ -1,173 +1,174 @@
-// Button components.
-//
-// Contains the button styles, states, variants, pseudo-elements,
-// and animation/interaction configuration.
-
-
 /*---------------- Button Components ----------------
        Button states, variants, and interactions
 -----------------------------------------------------*/
 
-/* Standard Button
-   Full CTA button with variants, interaction states,
-   pseudo-element effects, and entrance animation. */
+
+/*---------------- Standard Button ----------------
+     Variants, interaction states, and animation
+---------------------------------------------------*/
+
+// The standard button combines several visual techniques:
+//
+// 1. Vertical translation and box shadows create the illusion
+//    of elevation. Hovering raises the button, while clicking
+//    reduces its elevation to create a pressed-down effect.
+//
+// 2. An absolutely positioned ::after pseudo-element matches
+//    the button's dimensions and rounded shape. On hover,
+//    it expands and fades to create an outward animation.
+//
+//    scaleX(1.4) increases its width by 40%.
+//    scaleY(1.6) increases its height by 60%.
+//
+// 3. Transitions declared on the default link states allow
+//    property changes to animate both when entering and
+//    leaving the hover and active states.
+//
+// 4. Color modifiers define the button's background and text
+//    colors, along with the corresponding pseudo-element
+//    background to maintain a consistent visual effect.
+//
+// Box shadow syntax:
+//     horizontal-offset vertical-offset blur-radius color
+//
+// Example:
+//     0 1rem 2rem rgba($color-black, 0.2)
+//
+// Creates a shadow with no horizontal offset, a 1rem vertical
+// offset, a 2rem blur radius, and black at 20% opacity.
 
 .btn {
-
-    // Styles the button in both its normal link and previously visited states.
     &:link,
     &:visited {
-
         text-transform: uppercase;
         text-decoration: none;
         padding: 1.5rem 4rem;
         display: inline-block;
         border-radius: 10rem;
-
-        // Animates changes to animatable properties over .2 seconds.
-        // Placing the transition on the base state means it applies both when
-        // entering :hover/:active and when returning to the normal state.
-        transition: all .2s;
-
+        transition: all 0.2s;
         position: relative;
         font-size: $default-font-size;
     }
 
-    // Moves the button slightly upward when the mouse is over it.
     &:hover {
-
         transform: translateY(-3px);
-
-        // Adds a shadow with no horizontal (x) offset, a 1rem vertical (y)
-        // offset, a 2rem blur, and $color-black at 20% opacity.
         box-shadow: 0 1rem 2rem rgba($color-black, 0.2);
 
         &::after {
-
-            // Scales the pseudo-element 40% wider and 60% taller.
             transform: scaleX(1.4) scaleY(1.6);
-
-            // Fades the pseudo-element out as it expands.
             opacity: 0;
         }
     }
 
-    // Moves the button closer to its original position when clicked,
-    // creating a pressed-down effect.
     &:active {
-
         transform: translateY(-1px);
-
-        // Uses a smaller shadow to reinforce the pressed-down effect.
-        box-shadow: 0 .5rem 1rem rgba($color-black, 0.2);
+        box-shadow: 0 0.5rem 1rem rgba($color-black, 0.2);
     }
 
-    // Provides the color styling for the white version of the button.
-    &--white {
+    // ---------------- Color Variants ----------------
 
+    &--white {
         background-color: $color-white;
         color: $color-grey-dark;
 
         &::after {
-
-            // Gives the pseudo-element the same white background as the button.
             background-color: $color-white;
         }
     }
 
-    &::after {
+    &--green {
+        background-color: $color-primary;
+        color: $color-white;
 
-        // Required for the ::after pseudo-element to exist.
-        // No visible text/content is needed.
+        &::after {
+            background-color: $color-primary;
+        }
+    }
+
+    // ---------------- Pseudo-Element ----------------
+
+    &::after {
+        // Empty content is required to generate the pseudo-element.
         content: "";
 
-        // Matches the button's inline-block behavior.
         display: inline-block;
-
-        // Starts the pseudo-element at the same size as the button.
         height: 100%;
         width: 100%;
-
-        // Matches the rounded shape of the actual button.
         border-radius: 10rem;
 
-        // Positions the pseudo-element directly over the button.
-        // Because .btn is position: relative, it becomes the positioning reference.
+        // The relatively positioned button provides the positioning
+        // reference for its absolutely positioned pseudo-element.
         position: absolute;
         top: 0;
         left: 0;
 
-        // Places the pseudo-element behind the actual button.
-        // Think of it like sending the layer backward behind the button in Publisher.
+        // Places the decorative layer behind the button's content,
+        // similar to sending a layer backward in Publisher.
         z-index: -1;
 
-        // Smoothly animates the scaling and opacity changes applied on hover.
-        transition: all .4s;
+        transition: all 0.4s;
     }
 
-    &--animated {
+    // ---------------- Entrance Animation ----------------
 
+    &--animated {
         // Animation shorthand order:
         // name duration timing-function delay
-        animation: moveInButton .5s ease-out .75s; // .25s felt snappier; keeping course value for now.
+        animation: moveInButton 0.5s ease-out 0.75s;
 
-        // Displays the animation's starting state during the .75s delay
-        // before the animation itself begins.
+        // A duration of 0.25s felt snappier during experimentation,
+        // but the original course value is retained for now.
+
+        // Applies the animation's starting state during the delay,
+        // preventing the button from appearing before its entrance.
         animation-fill-mode: backwards;
     }
 }
 
 
-/* Text Button
-   Inline link-style button with custom underline,
-   hover lift, shadow, and active state. */
+/*---------------- Text Button ----------------
+     Custom underline and interaction states
+-----------------------------------------------*/
+
+// The text button provides a lightweight alternative to the
+// standard CTA button while retaining similar interaction effects.
+//
+// The browser's default underline is replaced with a bottom
+// border, allowing greater control over its color and spacing.
+//
+// Hovering reverses the color treatment, raises the button,
+// and introduces a shadow. Clicking returns the button to
+// its original vertical position and reduces the shadow.
+//
+// As with the standard button, the transition is declared
+// on the default link states so changes to background-color,
+// color, box-shadow, and transform animate in both directions.
+//
+// Small decorative measurements, such as the border thickness
+// and padding, use pixels because they do not need to scale
+// in the same way as our larger layout measurements.
 
 .btn-text {
-
     &:link,
     &:visited {
-
         font-size: $default-font-size;
         color: $color-primary;
         display: inline-block;
-
-        // Removes the browser's normal underline so the link can use
-        // a custom border-bottom instead.
         text-decoration: none;
-
-        // Creates a custom underline using the primary color.
-        // Padding gives the text a small amount of space from the border.
-        // These small decorative measurements are fine in pixels because
-        // they do not need to scale like the larger layout measurements do.
         border-bottom: 1px solid $color-primary;
         padding: 3px;
-
-        // Animates changes to animatable properties over .2 seconds.
-        // Because the transition is declared on the base state, it works
-        // both when entering and when leaving :hover and :active.
-        //
-        // Here that includes changes such as background-color, color,
-        // box-shadow, and transform.
-        transition: all .2s;
+        transition: all 0.2s;
     }
 
     &:hover {
-
-        // Reverses the visual treatment on hover:
-        // primary-colored background with white text.
         background-color: $color-primary;
         color: $color-white;
-
-        // Adds depth while the link moves slightly upward.
-        box-shadow: 0 1rem 2rem rgba($color-black, .15);
+        box-shadow: 0 1rem 2rem rgba($color-black, 0.15);
         transform: translateY(-2px);
     }
 
     &:active {
-
-        // Reduces the shadow and returns the link to its original vertical
-        // position to create a pressed-down effect.
-        box-shadow: 0 .5rem 1rem rgba($color-black, .15);
+        box-shadow: 0 0.5rem 1rem rgba($color-black, 0.15);
         transform: translateY(0);
     }
 }

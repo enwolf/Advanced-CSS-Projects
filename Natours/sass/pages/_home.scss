@@ -2,7 +2,7 @@
        Background, spacing, and header overlap
 --------------------------------------------------*/
 
-//
+
 // In _header.scss:
 //
 // The header occupies 95vh, or 95% of the viewport height.
@@ -59,10 +59,12 @@
 
     // Layers a semi-transparent green gradient over a photograph.
     // The first background layer is rendered above the second.
-    background-image: linear-gradient(
-        to right bottom,
-        rgba($color-primary-light, 0.8),
-        rgba($color-primary-dark, 0.8)),
+    background-image:
+        linear-gradient(
+            to right bottom,
+            rgba($color-primary-light, 0.8),
+            rgba($color-primary-dark, 0.8)
+        ),
         url(../img/nat-4.jpg);
 
     // Scales the background to cover the entire section while
@@ -91,20 +93,19 @@
     }
 }
 
+
 /*---------------- Tours Section ----------------
        Background, spacing, and section overlap
 --------------------------------------------------*/
 
 .section-tours {
+    background-color: $color-grey-light-1;
 
-    background-color: $color-grey-light-1;    
-    // Provides vertical spacing around the section content.
-    // Extra bottom padding is temporary during development.
-    padding: 25rem 0 50rem 0;
+    // Provides vertical spacing around the section content,
+    // including space beneath the final call-to-action button.
+    padding: 25rem 0 15rem 0;
 
     // Pulls the section upward to fill the space beneath
     // the skewed bottom edge of the Features section.
     margin-top: -10rem;
 }
-    
-

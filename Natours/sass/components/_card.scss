@@ -1,34 +1,42 @@
-// Card component.
-//
-// Contains the card structure, front and back faces, visual variants,
-// and three-dimensional rotation behavior.
-
-
 /*---------------- Card Component ----------------
        Card faces, perspective, and 3D rotation
 --------------------------------------------------*/
 
-
-// ---------------- Card Functionality ----------------
-// Card dimensions, face positioning, and 3D rotation behavior.
+// The card consists of two independently positioned faces
+// contained within a single parent component.
+//
+// Both faces share the same dimensions and positioning,
+// while BEM modifiers distinguish their individual appearance.
+//
+// The parent establishes the perspective and hover area.
+// Rotating the faces rather than the parent allows the card
+// to maintain a stable position within the surrounding layout.
 
 .card {
+
+    // ---------------- Card Functionality ----------------
+    // Card dimensions, face positioning, and 3D rotation.
+
     // Establishes the viewing perspective for the child elements.
     // Smaller values exaggerate the 3D effect; larger values flatten it.
+    //
+    // Documentation review:
+    // Explore how perspective distance affects the appearance
+    // of the rotating faces and their perceived spatial depth.
     perspective: 150rem;
 
     // Provides the positioning reference for both card faces.
     position: relative;
 
-    // Absolutely positioned children do not contribute to the parent's
-    // height, so the card must explicitly reserve its own layout space.
-    height: 52rem; //must match height in __side
+    // Absolutely positioned children do not contribute to the
+    // parent's height, so the card must reserve its own layout space.
+    //
+    // The parent and both faces must maintain matching heights.
+    height: 52rem;
 
     &__side {
-        height: 52rem; //must match height in .card
-
-        // Smoothly animates the card faces when entering and leaving hover.
-        transition: all .8s ease;
+        height: 52rem;
+        transition: all 0.8s ease;
 
         // Removes both faces from normal document flow and positions
         // them directly on top of each other within the card container.
@@ -37,12 +45,14 @@
         left: 0;
         width: 100%;
 
-        // Hides the reverse (mirrored) surface of each element when
-        // it rotates away from the viewer.
+        // Hides the reverse (mirrored) surface of each element
+        // when it rotates away from the viewer.
         backface-visibility: hidden;
 
+        // Overflow clipping prevents child content, including the
+        // photograph, from extending beyond the rounded card corners.
         border-radius: 3px;
-        overflow: hidden; //hides the image that is overflowing the parent specificly in the corners, so this way anything overflowing the parent container is now hidden.
+        overflow: hidden;
         box-shadow: $box-shadow-medium;
 
         &--front {
@@ -50,112 +60,271 @@
         }
 
         &--back {
-            // Initially faces away from the viewer, making it invisible
-            // because backface-visibility is hidden.
+            // Initially faces away from the viewer and is therefore
+            // hidden by backface-visibility.
             transform: rotateY(180deg);
 
-            // Gradient variation for the first tour card.
+            // Reuses the predefined gradients from _variables.scss.
+            // Each gradient transitions from its light palette color
+            // to its dark palette color toward the bottom right.
+            //
+            // Example:
+            // $gradient-primary: linear-gradient(
+            //     to right bottom,
+            //     $color-primary-light,
+            //     $color-primary-dark
+            // );
+            //
+            // These same gradients are reused for the corresponding
+            // photograph treatments on the front faces.
+
             &-1 {
                 background-image: $gradient-secondary;
+            }
+
+            &-2 {
+                background-image: $gradient-primary;
+            }
+
+            &-3 {
+                background-image: $gradient-tertiary;
             }
         }
     }
 
-    // Hovering over the parent rotates its child faces rather than
-    // the container itself, preserving a stable hover area.
+    // Both faces rotate in the same direction during hover.
+    //
+    // Front face:   0deg -> -180deg
+    // Back face:  180deg ->    0deg
+    //
+    // Coordinating the rotation direction creates the appearance
+    // of a single card turning over, rather than two independent
+    // surfaces rotating in opposing directions.
 
-    // Rotates the front face away from the viewer.
     &:hover &__side--front {
         transform: rotateY(-180deg);
     }
 
-    // Simultaneously rotates the back face toward the viewer.
     &:hover &__side--back {
         transform: rotateY(0);
     }
 
+
     // ---------------- Front Face Styling ----------------
     // Tour imagery, decorative headings, and tour information.
-    
-    // Layered background imagery with colour treatments
-    // and an angled lower clipping boundary.
+
+    // The front face combines a layered photograph, an overlapping
+    // decorative heading, and a centered list of tour details.
+    //
+    // Shared element classes provide the common styling, while
+    // numbered modifiers supply the individual visual treatments.
+
     &__picture {
-        background-size: cover; //I forget exactly what cover does here, but its a rule we want for all images so we set it to the parent so that childs --1 --2 --3 will all inharit.
+        // Scales the background imagery to cover the picture area
+        // while preserving its aspect ratio. Excess image content
+        // may extend beyond the visible background area.
+        background-size: cover;
         height: 23rem;
-        
-        // Blends the gradient layer with the photograph.
-        // Similar to Photoshop's layer blending modes.
+
+        // Blends the gradient layer with the photograph using
+        // the screen blend mode, similar to Photoshop's layers.
         background-blend-mode: screen;
-        clip-path: polygon(0 0, 100% 0 , 100% 85%, 0 100%); // we should make note of how the pologyon coordiantes work, this is a good section to make notes on we have used it before but a graphic might be good with this one
-                                                            //also since its a clip path i'm guessing the little triangle were making is cliping out the image section of the card and allowing the white below to come out.
-        
+
+        // Clips the lower-right portion of the photograph,
+        // revealing the white card background beneath it.
+        //
+        // Polygon points, measured from the top-left corner:
+        //   0 0       - Top left
+        //   100% 0    - Top right
+        //   100% 85%  - Right edge, 85% down the picture
+        //   0 100%    - Bottom left
+        //
+        // Documentation review:
+        // Illustrate the polygon coordinates and clipped area
+        // with an SVG diagram.
+        clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+
+        // Each variation combines a reusable gradient with
+        // its corresponding tour photograph.
+        //
+        // Background layers are listed from front to back.
+        //
+        // Image URLs are relative to the compiled css/style.css
+        // file, not to the location of this Sass partial.
+
         &--1 {
-            background-image: $gradient-secondary,
-            url(../img/nat-5.jpg); //aussming this will be css once compiled from sass and must move out level up from the css folder then into the images folder for the url target
+            background-image:
+                $gradient-secondary,
+                url(../img/nat-5.jpg);
         }
 
         &--2 {
-            background-image: url(../img/nat-5.jpg);
+            background-image:
+                $gradient-primary,
+                url(../img/nat-6.jpg);
         }
 
         &--3 {
-            background-image: url(../img/nat-5.jpg);
+            background-image:
+                $gradient-tertiary,
+                url(../img/nat-7.jpg);
         }
     }
-    
-    // Positions the decorative tour heading over the photograph.
+
+    // ---------------- Decorative Heading ----------------
+
+    // Absolute positioning places the heading over the photograph.
+    // Its percentage-based width constrains the available space
+    // and allows the heading text to wrap naturally.
+    //
+    // Right alignment keeps the wrapped heading fragments aligned
+    // with the right side of the card.
+
     &__heading {
         font-size: 2.8rem;
         font-weight: 300;
         text-transform: uppercase;
         text-align: right;
         color: $color-white;
-        position:absolute;
+
+        position: absolute;
         top: 12rem;
         right: 2rem;
         width: 75%;
-
-
-
     }
-    //this part makes sense in html but i'm not exactly 100  this one is a little fuzzy i kno wwhere using the padding to make sure the width in the previuos rule provides a line break but.....yah 
+
     &__heading-span {
         padding: 1rem 1.5rem;
-        box-decoration-break: clone;// i understand this is giving us a bit of a line break (psudo line break?) but clone does not make a lot of
+
+        // When the inline span wraps across multiple lines,
+        // clone applies its box decorations independently
+        // to each resulting fragment.
+        //
+        // Documentation review:
+        // Explore the relationship between heading width,
+        // inline wrapping, padding, and box-decoration-break.
+        //
+        // Compare clone with the default slice behavior,
+        // including how each fragment receives its background
+        // and horizontal padding. Illustrate with SVG diagrams.
+        box-decoration-break: clone;
+
+        // Unlike the opaque gradients used elsewhere on the card,
+        // these gradients use transparent color values to allow
+        // the underlying photograph to remain partially visible.
+        //
+        // The shared $alpha-85 variable maintains consistent opacity
+        // while rgba() remains explicit at the point of implementation.
 
         &--1 {
-            background-image: linear-gradient(to right bottom, 
-            rgba($color-secondary-light, .85),
-            rgba($color-secondary-dark, .85)
+            background-image: linear-gradient(
+                to right bottom,
+                rgba($color-secondary-light, $alpha-85),
+                rgba($color-secondary-dark, $alpha-85)
+            );
+        }
+
+        &--2 {
+            background-image: linear-gradient(
+                to right bottom,
+                rgba($color-primary-light, $alpha-85),
+                rgba($color-primary-dark, $alpha-85)
+            );
+        }
+
+        &--3 {
+            background-image: linear-gradient(
+                to right bottom,
+                rgba($color-tertiary-light, $alpha-85),
+                rgba($color-tertiary-dark, $alpha-85)
             );
         }
     }
 
+    // ---------------- Tour Details ----------------
 
-    // Displays tour information as a centered list with
-    // separators between items.
+    // The details container provides spacing around the list,
+    // while the list controls its own width and alignment.
+    //
+    // Documentation review:
+    // Examine how container padding, percentage-based list width,
+    // automatic margins, and individual item padding work together.
+
     &__details {
-        padding: 3rem; //starting padding we add a bit more to this might just want to double check later why exactly we put this on the parent 
-        
+        padding: 3rem;
+
         ul {
             list-style: none;
             width: 80%;
-            margin: 0 auto; //0 top and bottom auto left and right
-            
+
+            // Automatic horizontal margins center the list itself.
+            margin: 0 auto;
+
             li {
                 text-align: center;
                 font-size: 1.5rem;
                 padding: 1rem;
-                
-                // Add separators between list items without
-                // adding an unnecessary border below the final item.
-                &:not(:last-child)
-                {
+
+                // Adds separators between list items without
+                // placing an unnecessary border below the final item.
+                &:not(:last-child) {
                     border-bottom: 1px solid $color-grey-light-2;
                 }
             }
         }
     }
+
+
+    // ---------------- Back Face Styling ----------------
+    // Call-to-action positioning, pricing, and booking controls.
+
+    // The CTA container groups the price information and booking
+    // button so they can be positioned together as a single unit.
+    //
+    // The price box contains the price label and numerical value.
+    // The booking button is a sibling of the price box, rather
+    // than a child, allowing the price box's bottom margin to
+    // establish the space between the price and button.
+
+    &__cta {
+        // Positions the container's top-left corner at the center
+        // of the card face, then translates it by half of its own
+        // width and height to center the entire content group.
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 90%;
+
+        // Centers the inline-block booking button and is inherited
+        // by the price box and its text, avoiding duplicate rules.
+        text-align: center;
+
+        transform: translate(-50%, -50%);
+    }
+
+    &__price-box {
+        // Both price text elements inherit this color.
+        color: $color-white;
+
+        // Separates the pricing information from the booking button.
+        // Because the complete CTA is vertically centered, this margin
+        // moves the price upward and the button downward.
+        margin-bottom: 8rem;
+    }
+
+    // Price label, e.g. "Only".
+    &__price-only {
+        font-size: 1.4rem;
+        text-transform: uppercase;
+    }
+
+    // Numerical tour price, e.g. "$297".
+    &__price-value {
+        font-size: 6rem;
+        font-weight: 100;
+    }
 }
 
-//useful  image website Unsplash, great for free images and where the instructor found alot of images for this design. 
+// Image resource:
+// Unsplash provides freely available photography and was used
+// by the instructor to source many of the Natours photographs.
