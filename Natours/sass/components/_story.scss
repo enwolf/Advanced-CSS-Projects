@@ -1,5 +1,6 @@
 /*---------------- Story Component ---------------
-    Skewed testimonials and circular text wrapping
+    Skewed testimonials, circular text wrapping,
+           and animated photograph captions
 --------------------------------------------------*/
 
 // A reusable testimonial component with a skewed container
@@ -7,6 +8,9 @@
 //
 // The floated photograph uses a circular boundary for text wrapping,
 // while a matching clip-path defines its visible shape.
+//
+// Hovering over the story reveals the photograph's caption while
+// simultaneously reducing the image's scale, brightness, and sharpness.
 
 .story {
     // Container layout and appearance.
@@ -49,17 +53,74 @@
         //
         // Counter-skew by +12 degrees to cancel the container's skew.
         transform: translateX(-3rem) skewX(12deg);
+
+        // Provides a positioning reference for the absolute caption.
+        position: relative;
     }
 
-    // Photograph sizing.
+    // Photograph sizing and initial animation state.
     &__img {
         // Scale the image to 100% of the shape container's height.
         height: 100%;
+
+        // Reposition the photograph within the circular clipping area
+        // and enlarge it to 140% of its untransformed size.
+        transform: translateX(-4rem) scale(1.4);
+
+        // Animates changes when entering and leaving the hover state.
+        transition: all .5s;
     }
 
     // Story text.
     &__text {
         // Counter-skew by +12 degrees to restore the text's upright orientation.
         transform: skewX(12deg);
+    }
+
+    // Photograph caption and initial animation state.
+    &__caption {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+
+        // Center horizontally, but initially position the caption
+        // below its final vertically centered position.
+        transform: translate(-50%, 20%);
+
+        color: $color-white;
+        text-transform: uppercase;
+        font-size: 1.7rem;
+        text-align: center;
+
+        // Initially invisible, allowing the caption to fade into view.
+        opacity: 0;
+        transition: all .5s;
+    }
+
+    // Hover interactions.
+    //
+    // The entire story acts as the hover trigger, while the
+    // photograph and caption animate independently.
+    //
+    // As with the Tour cards, the transitions are declared on
+    // the base elements so they animate in both directions.
+
+    // Reveal the caption while moving it upward into the center.
+    &:hover &__caption {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+
+    // Reduce the photograph's scale and soften its appearance,
+    // making the caption easier to read.
+    &:hover &__img {
+        // Retain the horizontal translation while returning
+        // the photograph to its untransformed scale.
+        transform: translateX(-4rem) scale(1);
+
+        // CSS filters provide image-processing effects similar
+        // to those found in Photoshop.
+
+        filter: blur(3px) brightness(80%);
     }
 }

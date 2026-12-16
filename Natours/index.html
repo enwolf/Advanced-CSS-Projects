@@ -318,16 +318,16 @@
             </section>
 
             <!--
-    Stories Section — Layout and Component Architecture
+                Stories Section — Layout and Component Architecture
 
-    Displays customer testimonials using reusable Story components.
+                Displays customer testimonials using reusable Story components.
 
-    The section controls the overall background and spacing,
-    while each story manages its own width, appearance,
-    photograph positioning, and text wrapping.
+                The section controls the overall background and spacing,
+                while each story manages its own width, appearance,
+                photograph positioning, and text wrapping.
 
-    Unlike the Tours and Features sections, each story occupies
-    its own row without requiring individual grid columns.
+                Unlike the Tours and Features sections, each story occupies
+                its own row without requiring individual grid columns.
             -->
             <section class="section-stories">
                 <div class="u-center-text u-margin-bottom-big">
@@ -339,12 +339,16 @@
                 <div class="row">
                     <div class="story">
                         <!--
-                            The figure contains the testimonial photograph.
+                            The figure contains the testimonial photograph and caption.
                             The figure itself is floated and defines both
                             the circular text-wrapping boundary and clipping shape.
+
+                            The caption is revealed when hovering over the story,
+                            while the photograph scales, darkens, and blurs.
                         -->
                         <figure class="story__shape">
                             <img src="img/nat-8.jpg" alt="Person on a tour" class="story__img">
+                            <figcaption class="story__caption">Marry Smith</figcaption>
                         </figure>
 
                         <!--
@@ -358,6 +362,29 @@
                             </p>
                         </div>
                     </div>
+                </div>
+                <!-- Second testimonial reuses the same Story component structure. -->
+                <div class="row">
+                    <div class="story">
+                        <figure class="story__shape">
+                            <img src="img/nat-9.jpg" alt="Person on a tour" class="story__img">
+                            <figcaption class="story__caption">Jack Wilson</figcaption>
+                        </figure>
+
+                        <div class="story__text">
+                            <h3 class="heading-tertiary u-margin-bottom-small">WOW! My life is compeatly differnt now</h3>
+                            <p>
+                                Lorem ipsum dolor sit amet consectetur adipisicing elit. Iusto, adipisci dicta! Quaerat odit molestias quasi temporibus suscipit mollitia sapiente eius. Ipsum dolor sit amet consectetur adipisicing elit. Id adipisci possimus doloribus quo tempora? Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <!--
+                    Section-level CTA using the existing text button component.
+                    Utility classes handle alignment and spacing above the link.
+                -->
+                <div class="u-center-text u-margin-top-huge">
+                    <a href="#" class="btn-text">Read all stories &rarr;</a>
                 </div>
             </section>
         </main>
