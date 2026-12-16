@@ -109,3 +109,42 @@
     // the skewed bottom edge of the Features section.
     margin-top: -10rem;
 }
+
+
+
+//we always seem to go here right after starting a new section just to give it some basic styling so right now as were applying the next fiew rulles  we have only written
+//<section class="section-stories">
+//                <div class="u-center-text u-margin-bottom-big">
+//                    <h2 class="heading-secondary">
+//                        We make people genuinely happy
+//                    </h2>
+//                </div>
+//
+//                <div class="row">
+//                    <div class="story">
+//                       TEXT
+//                   </div>
+//                </div>
+//</section>
+//padding: 15rem 0;
+//background-color: $color-grey-light-1;
+
+
+
+/*--------------- Stories Section ---------------
+       Background, spacing, and testimonials
+--------------------------------------------------*/
+
+// As with previous sections, we establish the section's
+// background and vertical spacing before developing its
+// individual components.
+//
+// The testimonial layout and appearance are handled
+// separately by the Story component in _story.scss.
+
+.section-stories {
+    // Provides vertical spacing around the section content.
+    padding: 15rem 0;
+  // Maintains the light grey background of the Tours section.
+    background-color: $color-grey-light-1;
+}

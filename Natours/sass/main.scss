@@ -21,9 +21,11 @@
 
 // Reusable UI components and their styles.
 @import "components/button";
+@import "components/card";
 @import "components/compositions";
 @import "components/feature-box";
-@import "components/card";
+@import "components/story";
+
 
 // Layout styles that define the structure and positioning of page sections.
 @import "layout/grid";
