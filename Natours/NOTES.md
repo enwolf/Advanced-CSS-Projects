@@ -1888,3 +1888,1368 @@ We will revisit the issue when working on responsive design.
 > compensate for geometry that changes with viewport width.
 
 ---
+
+## Lessons 39–41 — Building the Interactive Tour Cards
+
+### 1. Card Functionality — Positioning, Perspective, and 3D Rotation
+
+The Tours section introduces a reusable card component with two
+independently styled faces. Hovering over the card rotates its front
+face away and its back face toward the viewer, creating the appearance
+of a single object turning over.
+
+The card is implemented in `sass/components/_card.scss`.
+
+#### Card Structure and Reserved Layout Space
+
+The component contains two sibling elements representing its front
+and back faces. The shared `card__side` class provides their common
+styling, while modifiers identify the face and its visual variation.
+
+Simplified structure of the first tour card:
+
+```html
+<div class="card">
+    <div class="card__side card__side--front">
+        ...
+    </div>
+
+    <div class="card__side card__side--back card__side--back-1">
+        ...
+    </div>
+</div>
+```
+
+The relevant Sass is:
+
+```scss
+.card {
+    perspective: 150rem;
+    position: relative;
+    height: 52rem;
+
+    &__side {
+        height: 52rem;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+}
+```
+
+![Card face positioning and reserved layout space](notes-assets/card-face-layout.svg)
+
+- `position: relative` on `.card` establishes the containing block
+  for the two absolutely positioned faces.
+- `position: absolute` removes both faces from normal document flow.
+- `top: 0` and `left: 0` position them at the same starting point.
+- `width: 100%` makes each face fill the card's width.
+- Both faces use `height: 52rem`, so they occupy matching areas.
+
+Absolutely positioned elements do not contribute to their parent's
+normal-flow height. Without the explicit height on `.card`, its two
+faces would still have dimensions, but the parent would not reserve
+that vertical space within the grid.
+
+The matching height declarations are therefore intentional in our
+current implementation. With our current 10px root font size,
+`52rem` corresponds to 520px.
+
+The surrounding float grid determines the card's available width.
+The component determines its own height and the positioning of its
+faces.
+
+> **Mental model:** The parent reserves the space; the two faces
+> occupy that same space independently.
+
+#### Understanding 3D Perspective
+
+```scss
+.card {
+    perspective: 150rem;
+}
+```
+
+Perspective creates a sense of distance when elements are transformed
+in three-dimensional space. A surface closer to the viewer appears
+larger, while a surface farther away appears smaller.
+
+CSS uses three spatial axes:
+
+| Axis | Direction |
+| :--- | :--- |
+| X | Horizontal (positive toward the right) |
+| Y | Vertical (positive downward) |
+| Z | Depth (positive toward the viewer) |
+
+`perspective` defines the viewing distance from the untransformed
+Z = 0 plane. In our project, `150rem` is approximately 1500px.
+It is not the depth of the card or the distance the card moves.
+
+When the card rotates around its Y-axis, one edge moves toward the
+viewer and the other moves away. Perspective changes the projected
+size of those edges, making the rotation look three-dimensional.
+
+![Comparison of different perspective distances](notes-assets/card-perspective.svg)
+
+The diagram compares the same illustrative card geometry and rotation
+at three perspective settings. The width is illustrative because our
+actual card width depends on the surrounding grid.
+
+| Perspective | Visual effect |
+| :--- | :--- |
+| `30rem` | Stronger perspective; the near and far edges differ more in size. |
+| `150rem` | Our implementation; a more restrained depth effect. |
+| `none` | No perspective projection; rotation still occurs, but both vertical edges remain the same height. |
+
+A smaller perspective distance exaggerates the depth effect. A larger
+one makes the projection look flatter. A very small distance can
+produce extreme distortion, so the value must suit the object's size.
+
+Perspective itself does not rotate the card or animate anything.
+The visible effect comes from combining it with a 3D transformation.
+
+##### Perspective Origin
+
+The `perspective-origin` property controls the location of the
+vanishing point relative to the parent.
+
+```scss
+perspective-origin: 50% 50%;
+```
+
+This is the default, equivalent to `center`. We do not explicitly
+set it in Natours.
+
+Changing the origin alters the viewpoint from which the 3D scene
+is projected. Changing the perspective distance alters the strength
+of the depth effect. Neither changes the card's rotation angle.
+
+This should not be confused with `transform-origin`, which controls
+the pivot around which the transformed element rotates. Our faces
+use the default centered pivot.
+
+##### Perspective Property vs. Transform Function
+
+CSS provides two related approaches:
+
+```scss
+// Perspective applied to the parent.
+.card {
+    perspective: 150rem;
+}
+```
+
+```scss
+// Alternative: perspective applied within an element's transform.
+transform: perspective(150rem) rotateY(-180deg);
+```
+
+The property gives the transformed children a common perspective
+reference. The function adds perspective to an individual element's
+transform sequence, where transform order also matters.
+
+We use the parent property because both card faces need a consistent
+viewpoint. Our example does not require a nested 3D scene or an
+additional `transform-style: preserve-3d` declaration.
+
+> **Mental model:** Perspective controls how we view the rotation;
+> `rotateY()` controls the rotation itself.
+
+#### Y-Axis Rotation and Face Visibility
+
+The front face begins in its normal orientation. The back face is
+initially rotated by 180 degrees:
+
+```scss
+&__side {
+    backface-visibility: hidden;
+
+    &--back {
+        transform: rotateY(180deg);
+    }
+}
+```
+
+`rotateY()` rotates an element around its vertical axis, much like
+turning a playing card sideways about its center.
+
+A single HTML element has a reverse, mirrored surface when rotated
+away from the viewer. By default that reverse surface can be visible.
+`backface-visibility: hidden` prevents it from being drawn when the
+reverse side faces the viewer.
+
+This is not the same as hiding our `.card__side--back` element
+permanently. Both elements have their own front and reverse surfaces.
+Initially the front element faces the viewer and the back element's
+reverse surface is hidden. During the flip, their roles exchange.
+
+#### Coordinating Both Faces During Hover
+
+The card's hover rules are:
+
+```scss
+&:hover &__side--front {
+    transform: rotateY(-180deg);
+}
+
+&:hover &__side--back {
+    transform: rotateY(0);
+}
+```
+
+Sass expands these selectors to:
+
+```css
+.card:hover .card__side--front {
+    transform: rotateY(-180deg);
+}
+
+.card:hover .card__side--back {
+    transform: rotateY(0);
+}
+```
+
+The parent detects the hover state, while only its child faces
+rotate. This preserves the parent's stationary layout footprint
+and avoids making the hover trigger itself rotate away from the
+pointer. The transformed descendants can still participate in
+normal browser hover hit testing.
+
+![Coordinated rotation of the two card faces](notes-assets/card-coordinated-rotation.svg)
+
+| Rotation progress | Front face | Back face | Visible surface |
+| :--- | ---: | ---: | :--- |
+| Rest | 0° | 180° | Front |
+| 25% | -45° | 135° | Front |
+| 50% | -90° | 90° | Edge-on |
+| 75% | -135° | 45° | Back |
+| Hovered | -180° | 0° | Back |
+
+These percentages describe angular progress, not elapsed time.
+The `ease` timing function changes how quickly the angles progress.
+
+Both faces decrease their rotation angle by 180 degrees. Since they
+use matching dimensions, transform origins, perspective and transition
+settings, their relative orientation stays 180 degrees apart as they
+rotate together.
+
+The shared transition is declared on the base face style:
+
+```scss
+transition: all 0.8s ease;
+```
+
+This animates the change both when entering hover and when returning
+to the resting state. The card therefore turns over and back again
+without JavaScript or manually managed state.
+
+> **Mental model:** Two independent HTML elements behave visually
+> like opposite sides of a single rotating card.
+
+#### Debugging Breadcrumb — Inconsistent Rotation Direction
+
+During development, the card flip initially appeared slightly wrong
+even though both faces reached their intended final orientations.
+
+The original front-face hover rotation was `rotateY(180deg)`, while
+the back face moved from `180deg` to `0deg`.
+
+```text
+Original:
+Front:    0° -> 180°   (increasing)
+Back:   180° ->   0°   (decreasing)
+
+Corrected:
+Front:    0° -> -180°  (decreasing)
+Back:   180° ->    0°  (decreasing)
+```
+
+The original front and back faces rotated in opposite directions.
+Although `180deg` and `-180deg` represent the same final orientation,
+the transition to those values follows a different rotation path.
+That difference caused the two faces to appear to turn independently
+rather than as one object.
+
+We temporarily increased the shared transition duration from `0.8s`
+to `8s` to examine the movement more closely. This made the problem
+much easier to see and verify. We changed the front-face hover
+rotation to `-180deg` and restored the original transition duration.
+
+The issue was noticed and corrected before watching the instructor's
+correction at the beginning of Lesson 40.
+
+> **Debugging breadcrumb:** When an animation technically works but
+> looks wrong, slow it down and examine its intermediate states.
+> Correct final values do not guarantee a correct transition path.
+
+### 2. Front-Face Styling — Photographs, Backgrounds, and Clipping
+
+Each tour card uses a different photograph and color palette, while
+sharing the same picture dimensions, background sizing, blending mode,
+and diagonal clipping boundary.
+
+#### Shared Picture Styling and Visual Variants
+
+The first tour card uses two classes on the same element:
+
+```html
+<div class="card__picture card__picture--1">
+    &nbsp;
+</div>
+```
+
+The photograph is a CSS background rather than an `<img>` element.
+The non-breaking space (`&nbsp;`) is retained from the course markup,
+although the explicit height means it is not required to give the
+picture its size.
+
+```scss
+&__picture {
+    background-size: cover;
+    height: 23rem;
+    background-blend-mode: screen;
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+
+    &--1 {
+        background-image:
+            $gradient-secondary,
+            url(../img/nat-5.jpg);
+    }
+
+    &--2 {
+        background-image:
+            $gradient-primary,
+            url(../img/nat-6.jpg);
+    }
+
+    &--3 {
+        background-image:
+            $gradient-tertiary,
+            url(../img/nat-7.jpg);
+    }
+}
+```
+
+Sass compiles the base and modifier selectors into independent CSS
+classes such as `.card__picture` and `.card__picture--1`.
+
+The modifier does not inherit the base class's properties merely
+because it is nested inside it in Sass. Both selectors match the
+same HTML element, so their declarations work together.
+
+| Variant | Shared gradient | Photograph |
+| :--- | :--- | :--- |
+| Sea Explorer | `$gradient-secondary` | `nat-5.jpg` |
+| Forest Hiker | `$gradient-primary` | `nat-6.jpg` |
+| Snow Adventurer | `$gradient-tertiary` | `nat-7.jpg` |
+
+The same opaque gradient variables also style the corresponding
+back faces. We will cover the rationale for abstracting these
+expressions in the Sass architecture section.
+
+The image URLs are resolved relative to the compiled stylesheet
+(`Natours/css/style.css`), not the source Sass partial:
+
+```text
+css/style.css
+    ../          -> Natours/
+    img/         -> Natours/img/
+    nat-5.jpg    -> photograph
+```
+
+This relative path works both locally and on our hosted GitHub Pages
+site without requiring a deployment-specific absolute URL.
+
+#### Background Sizing with `cover`
+
+```scss
+background-size: cover;
+height: 23rem;
+```
+
+The picture has a fixed height of `23rem` (approximately 230px
+with our current root font size). Its width follows the available
+card width.
+
+`cover` scales an image proportionally until it completely covers
+its background positioning area. It preserves the photograph's
+aspect ratio, but part of the photograph may extend outside that area
+and be cropped from view.
+
+![Background sizing: contain versus cover](notes-assets/card-background-size.svg)
+
+| Value | Behavior |
+| :--- | :--- |
+| `contain` | Fits the entire image inside the area; may leave uncovered space. |
+| `cover` | Fills the entire area; may crop the image. |
+| `100% 100%` | Forces both dimensions to match the area; may distort the image. |
+
+The diagram uses an illustrative 4:3 photograph and a wider 2:1
+picture area. To isolate the sizing behavior, it assumes no background
+repetition. Our actual card dimensions and image aspect ratios vary.
+
+For a photograph of width W and height H, the scale factor for
+`cover` is the larger of the two ratios:
+
+```text
+scale = max(area width / W, area height / H)
+```
+
+This ensures that neither scaled image dimension is smaller than
+its corresponding area dimension.
+
+`background-position` determines which portion remains visible when
+the image is cropped. We do not explicitly set it in the card, so
+it uses the default `0% 0%` (top left), rather than centering the crop.
+
+Because our background has multiple layers, the single
+`background-size: cover` value applies to both. The photograph
+has an intrinsic aspect ratio; the CSS gradient does not and fills
+the available background area.
+
+> **Mental model:** `cover` fills the frame without stretching the
+> photograph out of proportion. Cropping is the trade-off.
+
+#### Layered Backgrounds and Screen Blending
+
+As in the Features section (Lesson 38), the first background listed
+is painted above the subsequent background layers.
+
+```scss
+background-image:
+    $gradient-primary,
+    url(../img/nat-6.jpg);
+```
+
+Unlike the Features section, however, these card gradients are opaque.
+The photograph remains visible because we use a blending mode:
+
+```scss
+background-blend-mode: screen;
+```
+
+This is similar to choosing Screen as a layer blending mode in
+Photoshop. Rather than just making the top layer partially transparent,
+Screen combines the color channels of overlapping layers.
+
+For opaque colors, its formula for each normalized color channel is:
+
+```text
+result = 1 - (1 - backdrop) * (1 - source)
+```
+
+Each input ranges from 0 (no channel intensity) to 1 (full intensity).
+The result is at least as light in each channel as either input.
+
+![Screen blending of a gradient and photograph](notes-assets/card-screen-blend.svg)
+
+Some useful reference points:
+
+- Blending with black leaves the other color unchanged.
+- Blending with white produces white.
+- Blending intermediate values produces a lighter result.
+- Dark areas of the photograph take on the gradient's color, while
+  brighter areas become lighter and can approach white.
+
+For example, screening two channels with an intensity of 0.5 produces
+0.75, not 0.5. This is why Screen is a lightening blend mode.
+
+The diagram uses one color from the green palette (`#28b485`) and
+four grayscale sample pixels to isolate the operation. The real card
+uses a continuous gradient and a full-color photograph.
+
+A useful distinction between our two implementations:
+
+| Features section | Tour cards |
+| :--- | :--- |
+| Semi-transparent gradient above a photograph. | Opaque gradient blended with a photograph. |
+| Uses `rgba()` to control alpha. | Uses `background-blend-mode: screen`. |
+| Normal alpha compositing. | Color-channel blending. |
+
+Neither approach requires reducing the opacity of the whole element.
+The card heading and other content remain independently styled.
+
+`background-blend-mode` blends background layers with each other and
+with the element's background color. It is different from
+`mix-blend-mode`, which blends an element with its backdrop.
+
+> **Mental model:** Alpha controls how much of a layer contributes;
+> a blend mode controls how overlapping colors are combined.
+
+#### Creating the Diagonal Edge with `clip-path`
+
+We previously used `clip-path` in the hero header to create a diagonal
+lower boundary. The card uses the same technique with percentage-based
+coordinates:
+
+```scss
+clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+```
+
+Each polygon point is an X/Y coordinate measured from the top-left
+corner of the reference box (the picture's border box by default).
+The percentages are relative to its width and height, respectively.
+
+![Card picture polygon coordinates and clipped area](notes-assets/card-picture-clip.svg)
+
+| Point | Coordinate | Position |
+| :--- | :--- | :--- |
+| A | `0 0` | Top-left corner. |
+| B | `100% 0` | Top-right corner. |
+| C | `100% 85%` | Right edge, 85% down the picture. |
+| D | `0 100%` | Bottom-left corner. |
+
+The browser connects A to B, B to C, C to D, and closes the polygon
+from D back to A. The diagonal from C to D removes a triangular
+portion of the visible picture at the bottom right.
+
+With our picture height of `23rem`:
+
+```text
+Right edge of visible picture = 23rem * 0.85 = 19.55rem
+Clipped height at right edge  = 23rem * 0.15 =  3.45rem
+```
+
+With a 10px root font size, that corresponds to 195.5px and 34.5px.
+The width of the triangle varies with the card's width.
+
+The clipped area is not painted white by `clip-path`. It is no longer
+visible, revealing the white background of the front card face:
+
+```scss
+&--front {
+    background-color: $color-white;
+}
+```
+
+The picture still occupies its full `23rem` height in the layout.
+Clipping changes what is visible, not the original layout dimensions.
+The following card content does not automatically move up into the
+clipped-away triangle.
+
+> **Mental model:** The polygon is a visible mask over the picture,
+> not a change to the picture's layout dimensions.
+
+#### Rounded Corners and Overflow Clipping
+
+The shared card face already uses:
+
+```scss
+border-radius: 3px;
+overflow: hidden;
+```
+
+The picture extends to the edges of that face. Without clipping,
+its rectangular upper corners could extend outside the parent's
+rounded boundary. `overflow: hidden` clips the descendant content
+at the rounded overflow boundary, keeping the photograph within
+the card's silhouette.
+
+These are two independent clipping operations:
+
+- The card face's rounded overflow boundary contains its contents.
+- The picture's polygon creates its angled lower boundary.
+
+During the lesson, the instructor encountered a browser rendering
+problem with the top corners and added further compatibility styling
+to the picture. Our browser continued to render all three cards with rounded
+corners correctly at that stage, so we retained the existing
+implementation rather than adding an unnecessary workaround.
+
+This is an observation from our testing, not a guarantee of identical
+behavior in every browser. We can revisit compatibility during the
+responsive design and browser-testing portion of the course.
+
+> **Project note:** Test the behavior before adopting a historical
+> browser workaround. Preserve a working implementation when no
+> additional declarations are needed for the current environment.
+
+### 3. Decorative Headings — Inline Fragmentation and Box Decoration
+
+The tour names appear on colored strips that follow the width of
+individual lines of text. The strips sit over the photograph and
+extend slightly beyond its diagonal lower edge.
+
+#### Heading Structure and Positioning
+
+The Forest Hiker uses a single heading containing a single span:
+
+```html
+<h4 class="card__heading">
+    <span class="card__heading-span card__heading-span--2">The Forest Hiker</span>
+</h4>
+```
+
+There is no manual line break or separate span for each word.
+The heading controls the placement and typography, while the span
+controls the decoration around the text.
+
+```scss
+&__heading {
+    font-size: 2.8rem;
+    font-weight: 300;
+    text-transform: uppercase;
+    text-align: right;
+    color: $color-white;
+
+    position: absolute;
+    top: 12rem;
+    right: 2rem;
+    width: 75%;
+}
+```
+
+The front card face is already positioned absolutely, so it provides
+the containing block for this heading.
+
+- `top: 12rem` places the heading over the lower part of the picture.
+- `right: 2rem` leaves a consistent inset from the right card edge.
+- `width: 75%` constrains the space available for the heading text.
+- `text-align: right` aligns the inline content on each line to the
+  right edge of the heading box.
+
+At the full width of our current grid, a card is 34rem wide.
+The heading therefore has 25.5rem of available width. At our current
+root font size of 10px, that is 255px.
+
+When the text and its applicable horizontal padding no longer fit on
+one line, the browser wraps the text at an available break opportunity.
+The amount of wrapping depends on the heading width, font, content,
+and padding. It is not a hard-coded two-line layout.
+
+The heading itself is positioned over the picture, but it is not a
+child of the picture. They are siblings inside the front face. The
+picture's `clip-path` therefore does not clip the heading.
+
+#### One Span, Multiple Visual Fragments
+
+The span uses its normal inline display behavior. Inline elements
+can continue across multiple lines of text.
+
+When the span wraps, the browser lays it out as multiple visual
+box fragments. It is still one element in the HTML and DOM.
+
+```text
+One HTML span: The Forest Hiker
+
+Possible rendered lines:
+             THE FOREST
+                  HIKER
+```
+
+This is different from placing each line in its own element.
+The browser decides where to wrap the text automatically.
+
+The span's shared styling is:
+
+```scss
+&__heading-span {
+    padding: 1rem 1.5rem;
+    box-decoration-break: clone;
+}
+```
+
+The padding shorthand gives it 1rem above and below the text,
+and 1.5rem on the left and right.
+
+#### `box-decoration-break`: Slice vs. Clone
+
+The property determines how decorations are drawn when an element's
+box is divided into fragments.
+
+![How slice and clone decorate wrapped inline fragments](notes-assets/card-box-decoration-break.svg)
+
+With the default `slice` behavior, imagine one long decorated strip
+being cut at the line break. The original beginning and ending retain
+their padding, but the newly cut horizontal edges do not receive
+additional padding. The background is treated as a continuous design
+across the fragments, rather than restarting on each line.
+
+With `clone`, each visual fragment receives a complete set of its
+own decorations. Both ends of each line receive horizontal padding,
+and each fragment has its own background treatment.
+
+| Property or behavior | `slice` (default) | `clone` |
+| :--- | :--- | :--- |
+| Original HTML span | One | One |
+| Natural text wrapping | Yes | Yes |
+| Horizontal padding at a break | Not repeated | Repeated on both fragments |
+| Gradient background | Treated as a continuous decoration | Drawn independently per fragment |
+| Borders and rounded corners, if present | Cut at fragment boundaries | Applied independently per fragment |
+
+The extra horizontal padding with `clone` can also affect how much
+text fits on a line, but the property does not insert a line break
+itself. The browser's inline layout still determines the wrapping.
+
+> **Mental model:** `slice` cuts one decorated strip into pieces;
+> `clone` decorates each piece as if it were its own box.
+
+#### Why the Heading Strips Look the Way They Do
+
+The following diagram illustrates our right-aligned heading using
+the existing Natours dimensions and padding. The picture background
+is simplified to make the decoration easier to examine.
+
+![Comparison of slice and clone in the Natours heading](notes-assets/card-heading-fragments.svg)
+
+With `slice`, the first line has padding at its left end but not its
+right end. The last line has padding at its right end but not its
+left end. This makes the text appear unevenly spaced inside the strips.
+
+With `clone`, both lines have 1.5rem of padding at each horizontal
+end. Their right edges align, and the colored strips extend to the
+left according to the length of their respective text.
+
+The vertical padding is also visible on each fragment. However,
+vertical padding on a normal inline span does not push the line
+boxes farther apart. Line spacing is governed by `line-height`.
+
+Our inherited line-height of 1.7, combined with the heading's
+2.8rem font size, gives a line height of 4.76rem. The painted
+background extends beyond the text's normal inline box because of
+the 1rem vertical padding. This can make adjacent strips touch or
+slightly overlap, as they do in our current implementation.
+
+The exact amount depends on font metrics and browser rendering.
+We do not need to add separate margins or create additional spans
+to reproduce this appearance.
+
+#### Translucent Heading Gradients
+
+The heading span's numbered modifiers provide the color variation.
+For the Forest Hiker:
+
+```scss
+&__heading-span {
+    padding: 1rem 1.5rem;
+    box-decoration-break: clone;
+
+    &--2 {
+        background-image: linear-gradient(
+            to right bottom,
+            rgba($color-primary-light, $alpha-85),
+            rgba($color-primary-dark, $alpha-85)
+        );
+    }
+}
+```
+
+The heading and photograph use the same palette but different
+background techniques. The photograph uses Screen blending with an
+opaque gradient, whereas the heading uses an ordinary gradient with
+85% alpha in its colors.
+
+This allows the photograph to remain partially visible beneath the
+heading background without reducing the opacity of the white text.
+With `clone`, the gradient is painted separately for each fragment.
+
+We will discuss the choice to abstract `$alpha-85` rather than the
+complete translucent gradients in the Sass architecture section.
+
+#### Experimenting with the Property
+
+A useful way to inspect this behavior is to select the heading span
+in DevTools and temporarily switch between:
+
+```css
+box-decoration-break: slice;
+box-decoration-break: clone;
+```
+
+Keep the heading width and padding unchanged. Compare the two ends
+of each line and the gradient treatment, not just the text wrapping.
+
+A separate Chromium test using a 340px card, Lato, and our heading
+styles confirmed that the same heading wrapped onto two lines in
+both modes. The extra horizontal padding appeared at the fragment
+ends only with `clone`. The second diagram uses the measured
+fragment positions from that simplified test, not a live-site capture.
+
+Changing the heading width or font size is another useful test:
+if the entire span fits on one line, there is no inline break to
+produce this particular difference between `slice` and `clone`.
+
+> **Project note:** Our heading wraps naturally because of its available
+> width. `box-decoration-break: clone` is responsible for making the
+> resulting fragments look individually decorated, not for creating
+> the line breaks themselves.
+
+### 4. Tour Details and Back-Face Styling — Pricing and Call to Action
+
+The remaining card content consists of the tour details on the front
+face and the pricing and booking controls on the back face.
+
+#### Tour Details — Container and List Spacing
+
+The front face contains an unordered list of tour information:
+
+```html
+<div class="card__details">
+    <ul>
+        <li>3 day tours</li>
+        <li>Up to 30 people</li>
+        <li>2 tour guides</li>
+        <li>Sleep in cozy hotels</li>
+        <li>Difficulty: easy</li>
+    </ul>
+</div>
+```
+
+```scss
+&__details {
+    padding: 3rem;
+
+    ul {
+        list-style: none;
+        width: 80%;
+        margin: 0 auto;
+
+        li {
+            text-align: center;
+            font-size: 1.5rem;
+            padding: 1rem;
+
+            &:not(:last-child) {
+                border-bottom: 1px solid $color-grey-light-2;
+            }
+        }
+    }
+}
+```
+
+The spacing is divided between three levels rather than being
+controlled by one element.
+
+![Tour details container, list width, and item padding](notes-assets/card-details-layout.svg)
+
+| Element | Responsibility |
+| :--- | :--- |
+| `.card__details` | Provides 3rem of padding around the list. |
+| `ul` | Occupies 80% of the parent's content width and is centered using automatic horizontal margins. |
+| `li` | Adds 1rem of internal padding around each item and centers its text. |
+
+The list's 80% width is calculated from the details container's
+**content area**, after its horizontal padding has been accounted for.
+It is not 80% of the entire card width.
+
+For example, at an illustrative card width of 340px and our current
+10px root font size:
+
+```text
+Details content width = 340px - 30px - 30px = 280px
+List width            = 280px * 0.8 = 224px
+Auto margin per side  = (280px - 224px) / 2 = 28px
+```
+
+`margin: 0 auto` sets the vertical margins to zero and the horizontal
+margins to auto. The browser distributes the remaining horizontal
+space equally, centering the list box itself. The `text-align` rule
+then centers the text within each list item.
+
+`list-style: none` removes the bullets. The list still retains its
+semantic unordered-list structure in HTML.
+
+The nested `&:not(:last-child)` selector compiles to:
+
+```css
+.card__details ul li:not(:last-child) {
+    border-bottom: 1px solid #eee;
+}
+```
+
+The four separators divide the five items without adding an extra
+border below the last one. As in our grid and paragraph styling,
+this is automatic structural spacing rather than a manually applied
+utility class.
+
+> **Mental model:** The outer padding sets the breathing room, the
+> list width and auto margins position the list, and the item padding
+> controls spacing within it.
+
+#### Back-Face Structure — Grouping the CTA
+
+CTA stands for **call to action**. In this component, the CTA groups
+both the price information and the booking link so they can be
+positioned together.
+
+```html
+<div class="card__side card__side--back card__side--back-1">
+    <div class="card__cta">
+        <div class="card__price-box">
+            <p class="card__price-only">Only</p>
+            <p class="card__price-value">$297</p>
+        </div>
+        <a href="#" class="btn btn--white">Book now!</a>
+    </div>
+</div>
+```
+
+The back face has its own gradient modifier. The CTA and price
+classes remain the same for every tour; only the content changes.
+
+Notice that `card__price-box` and the booking link are siblings
+inside `card__cta`. This relationship is important for spacing.
+The link is currently a placeholder, not a working booking system.
+
+#### Centering the Entire CTA
+
+```scss
+&__cta {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 90%;
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+```
+
+This is the same centering technique we used in the hero header.
+Here, the absolutely positioned back face provides the containing
+block for the CTA.
+
+![Centering the entire call-to-action group](notes-assets/card-cta-centering.svg)
+
+- `top: 50%` and `left: 50%` position the CTA's top-left corner at
+  the center of the card face, before translation.
+- `width: 90%` gives the CTA most of the face's available width.
+- `translate(-50%, -50%)` shifts the CTA by half of its own width
+  and height, rather than half of the card face's dimensions.
+
+The CTA has no fixed height. Its height is determined by the price
+box, the margin beneath it, and the booking link's line box.
+As its contents change, the percentage translation adjusts to its
+new size.
+
+`text-align: center` has a separate responsibility: it centers the
+inline-level button inside the CTA. It also inherits through the
+price box to its paragraphs, centering their text.
+
+We therefore do not need to repeat `text-align: center` on the
+price box. The translation centers the group; text alignment
+centers its contents.
+
+#### Pricing and CSS Inheritance
+
+```scss
+&__price-box {
+    color: $color-white;
+    margin-bottom: 8rem;
+}
+
+&__price-only {
+    font-size: 1.4rem;
+    text-transform: uppercase;
+}
+
+&__price-value {
+    font-size: 6rem;
+    font-weight: 100;
+}
+```
+
+The price box establishes the white text color and the space below
+its contents. Its two paragraphs provide their own typography:
+the smaller uppercase label and the large, lightweight price.
+
+The label and price inherit their color from the price box because
+of the actual parent-child relationship in the HTML. They do not
+inherit it simply because their class names begin with `card__price`.
+
+Sass nesting here creates separate BEM class selectors, not a
+requirement that these elements must be descendants of one another.
+We could use descendant selectors to explicitly constrain the
+relationship, but our current BEM structure does not need that.
+
+The `margin-bottom` property is not inherited. It belongs to the
+price box itself and creates space outside that box.
+
+#### Debugging Breadcrumb — The Missing 8rem Gap
+
+During the lesson, the expected gap between the price and button
+was not appearing. There were two separate issues.
+
+First, the declaration was accidentally written as:
+
+```scss
+margin-bottom: 8rems;
+```
+
+Sass accepted the unfamiliar unit and emitted the declaration,
+but the browser rejected it as an invalid margin value. The correct
+unit is `rem`, not `rems`.
+
+After correcting the typo, DevTools showed that the price box had
+an 80px bottom margin, but the expected gap still did not appear.
+The remaining issue was the HTML nesting.
+
+```html
+<!-- Incorrect: the booking link is inside the price box. -->
+<div class="card__price-box">
+    <p class="card__price-only">Only</p>
+    <p class="card__price-value">$297</p>
+    <a href="#" class="btn btn--white">Book now!</a>
+</div>
+```
+
+Because the button was inside the price box, the margin was placed
+below the price and button together, rather than between them.
+Moving the closing `</div>` before the booking link made the two
+siblings inside the CTA, as shown in our final markup above.
+
+![Incorrect and corrected price-box nesting, and the effect of the margin](notes-assets/card-cta-spacing.svg)
+
+With the corrected structure, the `8rem` bottom margin creates the
+intended 80px gap between the price box and the following line
+containing the booking link at our current root font size.
+
+There is another useful detail: increasing that margin increases
+the total height of the CTA. Because the whole group is centered,
+its top moves upward as its bottom moves downward. In this layout,
+adding 80px of space moves the pricing group approximately 40px
+upward and the button approximately 40px downward, assuming the
+other dimensions remain unchanged.
+
+The diagram isolates this effect with simplified box dimensions;
+it is not a pixel-for-pixel browser capture.
+
+This is why adjusting the margin produces a balanced separation
+around the card's center rather than merely pushing the button
+farther down.
+
+> **Debugging breadcrumb:** A valid CSS declaration can still
+> produce the wrong result when the HTML hierarchy is incorrect.
+> Inspect the element that actually owns the property, its box
+> model, and the relationship between its siblings and children.
+
+> **Mental model:** Center the group as a whole, then use spacing
+> between its members to arrange the contents within it.
+
+### 5. Sass Variables and Component Architecture
+
+The Tours section extends our existing Sass architecture. Alongside
+following the course implementation, we made several independent
+choices about which values to share, where to keep styling explicit,
+and how the different architectural layers should work together.
+
+#### Reusing Complete Gradient Expressions
+
+Each tour has a corresponding color palette. The same opaque gradient
+is used on its back face and as a background layer over its photograph.
+Rather than repeating the complete gradient expression at each point
+of use, we define it once in `abstracts/_variables.scss`:
+
+```scss
+$gradient-primary: linear-gradient(
+    to right bottom,
+    $color-primary-light,
+    $color-primary-dark
+);
+
+$gradient-secondary: linear-gradient(
+    to right bottom,
+    $color-secondary-light,
+    $color-secondary-dark
+);
+
+$gradient-tertiary: linear-gradient(
+    to right bottom,
+    $color-tertiary-light,
+    $color-tertiary-dark
+);
+```
+
+A Sass variable can hold a complete CSS value or expression, not just
+an individual color or measurement. Here, each variable represents
+an entire `linear-gradient()` value, including its direction and
+both color stops.
+
+For example, the Forest Hiker uses the primary gradient in two places
+inside `.card`:
+
+```scss
+&__side {
+    &--back {
+        &-2 {
+            background-image: $gradient-primary;
+        }
+    }
+}
+
+&__picture {
+    &--2 {
+        background-image:
+            $gradient-primary,
+            url(../img/nat-6.jpg);
+    }
+}
+```
+
+These are excerpts from the component; the common face and picture
+styles are omitted here.
+
+During compilation, Sass substitutes the complete gradient value.
+The browser receives an ordinary CSS declaration, such as:
+
+```css
+.card__side--back-2 {
+    background-image: linear-gradient(to right bottom, #7ed56f, #28b485);
+}
+```
+
+The same gradient expression is expanded into the photograph's
+layered background. Sass variables are a source-level convenience;
+they do not remain as `$gradient-primary` in the compiled CSS.
+
+This abstraction is useful because the two uses are deliberately
+related. Changing the primary gradient definition updates both
+visual treatments when Sass recompiles the stylesheet.
+
+We also retained a representative gradient definition in the card
+partial's comments, near the first use. This allows us to understand
+what the variable represents without repeatedly opening `_variables.scss`.
+
+#### Shared Alpha Values vs. Complete Gradient Variables
+
+The decorative heading backgrounds have a different requirement:
+they use partially transparent colors so the photograph remains
+visible beneath the heading.
+
+We introduced a shared alpha value:
+
+```scss
+$alpha-85: 0.85;
+```
+
+The primary heading gradient uses it as follows:
+
+```scss
+&--2 {
+    background-image: linear-gradient(
+        to right bottom,
+        rgba($color-primary-light, $alpha-85),
+        rgba($color-primary-dark, $alpha-85)
+    );
+}
+```
+
+The same alpha value is used for both stops in all three heading
+variants (six uses in total). An alpha of `0.85` means 85% opacity
+at each color stop, not 85% transparency.
+
+We considered abstracting the transparent colors themselves, but
+chose to keep the `rgba()` calls explicit. The reader can immediately
+see which palette colors are being used and that transparency is
+being applied to them.
+
+| Shared value | Reason for abstraction |
+| :--- | :--- |
+| Palette colors | Keep related visual treatments consistent. |
+| Complete opaque gradients | Reuse the same color-and-direction expression across card surfaces. |
+| `$alpha-85` | Adjust all heading gradient alpha values from one place. |
+| Explicit heading `rgba()` calls | Preserve the relationship between the base color and alpha at the point of use. |
+
+We did not extract the gradient direction into a separate variable
+or create variables for every intermediate transparent color.
+Those alternatives are possible, but would introduce additional
+indirection without a clear benefit in our current implementation.
+
+Similarly, the Features section's `0.8` gradient alpha remains
+local to that section. We can revisit it if that value becomes
+part of a genuinely shared styling requirement.
+
+> **Mental model:** Abstract a value when its uses are deliberately
+> related and should change together. Repeated syntax alone is not
+> necessarily a reason to introduce another variable.
+
+#### Shared BEM Classes and Modifiers
+
+As demonstrated in Sections 1 and 2, our component combines shared
+classes with modifiers on the same HTML element:
+
+```html
+<div class="card__side card__side--back card__side--back-2">
+    ...
+</div>
+```
+
+- `card__side` supplies common dimensions, positioning, transitions,
+  rounded corners, overflow clipping and shadow.
+- `card__side--back` supplies the initial back-face rotation.
+- `card__side--back-2` supplies the primary gradient.
+
+These selectors are constructed through Sass nesting, but all three
+classes match the same element. This is composition of CSS rules,
+not inheritance between classes. Normal CSS cascading still applies
+if the matching rules declare conflicting properties.
+
+The same pattern allows us to reuse the button component:
+
+```html
+<a href="#" class="btn btn--green">Discover all tours</a>
+```
+
+The `btn` class supplies shared appearance and interaction behavior.
+The `btn--green` modifier provides the green background, white text
+and matching background for its animated pseudo-element:
+
+```scss
+&--green {
+    background-color: $color-primary;
+    color: $color-white;
+
+    &::after {
+        background-color: $color-primary;
+    }
+}
+```
+
+Matching the pseudo-element's background to the button preserves
+the existing expanding and fading hover effect in the new color
+variant. No separate copy of the button animation is needed.
+
+#### Utility Classes and Layout Responsibilities
+
+The About section introduced our alignment and bottom-margin
+utilities. We extended that collection during the Tours lesson:
+
+| Utility | Declaration |
+| :--- | :--- |
+| `.u-center-text` | `text-align: center` |
+| `.u-margin-bottom-small` | `margin-bottom: 1.5rem` |
+| `.u-margin-bottom-medium` | `margin-bottom: 4rem` |
+| `.u-margin-bottom-big` | `margin-bottom: 8rem` |
+| `.u-margin-top-big` | `margin-top: 8rem` |
+| `.u-margin-top-huge` | `margin-top: 10rem` |
+
+Utilities are small, reusable styling adjustments. Unlike structural
+selectors such as `:not(:last-child)`, margin utilities apply to
+whichever elements explicitly receive their classes in the HTML.
+
+The Tours section provides a useful example of combining them:
+
+```html
+<div class="u-center-text u-margin-top-huge">
+    <a href="#" class="btn btn--green">Discover all tours</a>
+</div>
+```
+
+The wrapper centers the inline-block button and adds `10rem` of
+space above its own box. The button is outside the card grid and
+requires no Tours-specific button selector. Its appearance and
+hover behavior come from the existing button component.
+
+This follows the component-oriented architecture introduced in
+Lesson 38 with our feature boxes:
+
+| Layer | Responsibility in the Tours section |
+| :--- | :--- |
+| `.section-tours` | Section background, vertical padding and overlap with Features. |
+| `.row` | Grid container and overall row layout. |
+| `.col-1-of-3` | Width and gutters of each tour column. |
+| `.card` | Card appearance, dimensions and interactive behavior. |
+| `.btn` and modifiers | Shared button styling and visual variants. |
+| `u-` utility classes | Explicit alignment and spacing adjustments. |
+
+Each card can be placed in a different layout without rewriting its
+internal styling, subject to its current size and responsive limits.
+We still have responsive design work ahead of us.
+
+The three-column grid and repeated card markup demonstrate this
+separation: the cards share their behavior, while their content and
+numbered modifiers distinguish the individual tours.
+
+> **Mental model:** The page arranges the sections, the grid arranges
+> the components, the components define their appearance and behavior,
+> and utilities provide small adjustments where needed.
+
+### 6. Additional Debugging and Development Breadcrumbs
+
+The earlier sections document the card rotation issue, invalid
+`8rems` unit, incorrect CTA nesting, and browser-specific corner
+rendering. Two additional experiences are worth preserving here.
+
+#### Stale Sass Output — Verify Each Stage
+
+While styling the decorative card heading, the padding was present
+in the saved Sass source but missing from the generated CSS.
+
+This was similar to our earlier Sass compilation issue during the
+About section, but this time the source declaration itself was
+correct. We needed to distinguish a styling problem from a problem
+with the development tooling.
+
+```text
+Saved SCSS source
+       |
+       v
+Sass compilation
+       |
+       v
+Generated css/style.css
+       |
+       v
+Browser stylesheet and computed styles
+```
+
+From the repository root, we used a fresh Sass compilation to
+inspect the generated rule independently of the running watcher:
+
+```powershell
+npx sass --silence-deprecation=import Natours/sass/main.scss |
+    Select-String -Pattern "card__heading-span" -Context 0,3
+```
+
+- With no output filename, Sass writes the compiled CSS to standard
+  output rather than overwriting `style.css`.
+- `Select-String` filters the output to the heading-span selectors
+  and the following three lines of context.
+- `--silence-deprecation=import` suppresses the legacy Sass import
+  deprecation warnings, not ordinary compilation errors.
+
+The fresh compilation contained the expected padding. This showed
+that the saved source could compile correctly, even though the
+existing stylesheet was stale.
+
+Temporarily changing the padding, saving, restoring the intended
+value, and saving again caused the watcher to regenerate the CSS.
+The precise cause of the missed update was not established.
+
+We retained our existing development workflow, with Sass watching
+and compiling the source in one terminal and Live Server serving
+and refreshing the page in another.
+
+> **Debugging breadcrumb:** If the SCSS is correct but the browser
+> does not reflect it, inspect the generated CSS before changing
+> the implementation. A fresh compilation can help isolate a
+> watcher or output problem from a source-code problem.
+
+#### Verify Saved Changes Before Committing
+
+During the final Tours section cleanup, the original HTML was
+initially supplied again instead of the revised version. Later,
+`git diff --check` exposed trailing whitespace in `_card.scss`
+that should already have been removed during cleanup.
+
+The line numbers and unchanged formatting prompted us to check
+whether the revised card partial had actually been saved. After
+saving the intended version, the diff summary reflected the larger
+cleanup and the whitespace errors disappeared.
+
+The expected eight modified files were then staged together,
+including the source files and the generated CSS and source map.
+We checked the staged file list and ran the whitespace check again
+before committing.
+
+A clean whitespace check alone does not prove that the intended
+implementation is present. It is one part of the review alongside
+checking the file list, actual changes, and generated output.
+
+> **Development breadcrumb:** Verify the saved files, not just the
+> contents visible in the editor. A repeatable review process helps
+> catch ordinary mistakes before they enter the repository history.
+
+The general Git commands and commit-review workflow belong in our
+course-wide Git documentation, rather than being repeated here.
