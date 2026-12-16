@@ -320,16 +320,43 @@
             <!--
                 Stories Section — Layout and Component Architecture
 
-                Displays customer testimonials using reusable Story components.
+                Displays customer testimonials using reusable Story components
+                over a shared background video.
 
-                The section controls the overall background and spacing,
-                while each story manages its own width, appearance,
-                photograph positioning, and text wrapping.
+                The section controls the overall spacing and establishes the
+                positioning reference for the Background Video component.
+
+                Each story manages its own width, appearance, photograph
+                positioning, text wrapping, and hover interactions.
 
                 Unlike the Tours and Features sections, each story occupies
                 its own row without requiring individual grid columns.
             -->
             <section class="section-stories">
+                <!--
+                    Background Video component.
+
+                    Positioned independently behind the section content
+                    without contributing to its normal layout dimensions.
+
+                    autoplay starts playback automatically when permitted.
+                    muted disables audio and helps satisfy browser autoplay policies.
+                    loop restarts playback when the video reaches its end.
+
+                    Multiple source elements provide alternative video formats.
+                    The browser selects the first compatible source.
+
+                    Fallback text is provided for browsers that do not
+                    support the HTML video element.
+                -->
+                <div class="bg-video">
+                    <video class="bg-video__content" autoplay muted loop>
+                        <source src="img/video.mp4" type="video/mp4">
+                        <source src="img/video.webm" type="video/webm">
+                        Your browser is not supported!
+                    </video>
+                </div>
+
                 <div class="u-center-text u-margin-bottom-big">
                     <h2 class="heading-secondary">
                         We make people genuinely happy

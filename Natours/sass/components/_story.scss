@@ -6,6 +6,9 @@
 // A reusable testimonial component with a skewed container
 // and counter-skewed contents to maintain their upright appearance.
 //
+// The semi-transparent white background allows the section's
+// background video to remain partially visible.
+//
 // The floated photograph uses a circular boundary for text wrapping,
 // while a matching clip-path defines its visible shape.
 //
@@ -17,7 +20,12 @@
     width: 75%;
     margin: 0 auto;
     box-shadow: 0 3rem 6rem rgba($color-black, .1);
-    background-color: $color-white;
+
+    // A white background with 60% opacity allows the video
+    // to remain visible beneath the testimonial.
+    // Using rgba() rather than opacity keeps the text,
+    // photograph, and caption independently opaque.
+    background-color: rgba($color-white, .6);
     border-radius: 3px;
     padding: 6rem;
 
@@ -82,15 +90,14 @@
         position: absolute;
         top: 50%;
         left: 50%;
-
-        // Center horizontally, but initially position the caption
-        // below its final vertically centered position.
-        transform: translate(-50%, 20%);
-
         color: $color-white;
         text-transform: uppercase;
         font-size: 1.7rem;
         text-align: center;
+
+        // Center horizontally, but initially position the caption
+        // below its final vertically centered position.
+        transform: translate(-50%, 20%);
 
         // Initially invisible, allowing the caption to fade into view.
         opacity: 0;
@@ -120,7 +127,6 @@
 
         // CSS filters provide image-processing effects similar
         // to those found in Photoshop.
-
         filter: blur(3px) brightness(80%);
     }
 }

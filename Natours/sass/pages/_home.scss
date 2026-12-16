@@ -132,19 +132,25 @@
 
 
 /*--------------- Stories Section ---------------
-       Background, spacing, and testimonials
+     Section spacing and background video layout
 --------------------------------------------------*/
 
-// As with previous sections, we establish the section's
-// background and vertical spacing before developing its
-// individual components.
+// The section establishes the overall layout and vertical spacing.
 //
 // The testimonial layout and appearance are handled
 // separately by the Story component in _story.scss.
+//
+// The Background Video component in _bg-video.scss provides
+// the moving background independently of the section content.
 
 .section-stories {
+    // Establishes the containing block for the absolutely
+    // positioned background video component.
+    position: relative;
+
     // Provides vertical spacing around the section content.
     padding: 15rem 0;
-  // Maintains the light grey background of the Tours section.
-    background-color: $color-grey-light-1;
+
+    // The original solid background color has been removed
+    // to allow the background video to remain visible.
 }

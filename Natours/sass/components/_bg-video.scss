@@ -1,0 +1,38 @@
+/*------------ Background Video Component --------
+      Video positioning, layering, and sizing
+--------------------------------------------------*/
+
+// A reusable background video component that fills its
+// containing section without affecting normal document flow.
+//
+// The video is positioned behind the section content and
+// rendered at reduced opacity to maintain text readability.
+
+.bg-video {
+    // Fill the positioned parent container.
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+
+    // Place the video behind the section content and reduce
+    // its opacity without affecting the foreground elements.
+    z-index: -1;
+    opacity: .15;
+
+    // Video element sizing.
+    &__content {
+        // Match the dimensions of the background video container.
+        height: 100%;
+        width: 100%;
+
+        // Similar to background-size: cover from the Tours section,
+        // but applied to the content of a replaced HTML element,
+        // such as an image or video.
+        //
+        // Preserves the video's aspect ratio while filling the
+        // available area, cropping excess footage as necessary.
+        object-fit: cover;
+    }
+}

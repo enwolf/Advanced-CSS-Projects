@@ -429,7 +429,7 @@ body {
   width: 75%;
   margin: 0 auto;
   box-shadow: 0 3rem 6rem rgba(0, 0, 0, 0.1);
-  background-color: #fff;
+  background-color: rgba(255, 255, 255, 0.6);
   border-radius: 3px;
   padding: 6rem;
   padding-left: 9rem;
@@ -457,11 +457,11 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, 20%);
   color: #fff;
   text-transform: uppercase;
   font-size: 1.7rem;
   text-align: center;
+  transform: translate(-50%, 20%);
   opacity: 0;
   transition: all 0.5s;
 }
@@ -472,6 +472,24 @@ body {
 .story:hover .story__img {
   transform: translateX(-4rem) scale(1);
   filter: blur(3px) brightness(80%);
+}
+
+/*------------ Background Video Component --------
+      Video positioning, layering, and sizing
+--------------------------------------------------*/
+.bg-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  z-index: -1;
+  opacity: 0.15;
+}
+.bg-video__content {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
 }
 
 /*---------------- Float Grid Layout ----------------
@@ -574,11 +592,11 @@ body {
 }
 
 /*--------------- Stories Section ---------------
-       Background, spacing, and testimonials
+     Section spacing and background video layout
 --------------------------------------------------*/
 .section-stories {
+  position: relative;
   padding: 15rem 0;
-  background-color: #f7f7f7;
 }
 
 /*# sourceMappingURL=style.css.map */
