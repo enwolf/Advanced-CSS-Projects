@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="420" viewBox="-10 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Video element dimensions versus fitted video content</title>
+  <desc id="desc">A wide landscape video is centered inside a taller video box using contain, leaving gaps. Cover scales the same landscape proportionally until the box is filled, cropping the left and right edges.</desc>
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#c9e8e5"/><stop offset="1" stop-color="#5da6a4"/></linearGradient>
+    <g id="scene">
+      <rect width="320" height="180" fill="url(#sea)"/>
+      <path d="M0 0H320V70L275 53 232 88 192 52 150 91 115 65 69 104 34 79 0 91Z" fill="#64967d"/>
+      <path d="M0 0H320V36L282 20 238 47 185 20 144 55 103 33 65 66 28 42 0 54Z" fill="#406c59"/>
+      <path d="M0 132Q80 102 160 132T320 120M0 158Q80 131 160 158T320 146" stroke="#d8f0e9" stroke-width="3" fill="none"/>
+      <g fill="#e4d6b6" stroke="#7d8f7f"><rect x="174" y="46" width="40" height="30"/><rect x="181" y="39" width="26" height="9"/><path d="M163 76H225V83H163Z"/></g>
+    </g>
+    <clipPath id="frame"><rect width="264" height="220"/></clipPath>
+    <g id="foreground" font-family="Arial,sans-serif">
+      <text x="132" y="27" font-size="12" text-anchor="middle" fill="#17694c" font-weight="bold">SECTION HEADING</text>
+      <g fill="#fff" fill-opacity=".8" stroke="#a2b6ac"><path d="M39 47H239L225 105H25Z"/><path d="M39 123H239L225 181H25Z"/></g>
+      <g fill="#487d68"><circle cx="59" cy="76" r="14"/><circle cx="59" cy="152" r="14"/></g>
+      <g stroke="#7b9589" stroke-width="3"><path d="M83 67H215M83 76H202M83 85H211M83 143H215M83 152H202M83 161H211"/></g>
+      <text x="132" y="205" font-size="11" text-anchor="middle" fill="#17694c">Read all stories →</text>
+    </g>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#c08b39" stroke-opacity=".5" stroke-width="1"/></pattern>
+  </defs>
+  <rect x="-10" width="800" height="420" rx="8" fill="#f9fbfa"/>
+  <g font-family="Arial,sans-serif" fill="#263c36">
+    <text x="202" y="26" font-size="16" font-weight="bold" text-anchor="middle">Before: default video fitting</text>
+    <text x="578" y="26" font-size="16" font-weight="bold" text-anchor="middle">After: object-fit: cover</text>
+    <text x="202" y="46" font-size="12" text-anchor="middle">contain · entire video visible</text>
+    <text x="578" y="46" font-size="12" text-anchor="middle">cover · entire frame filled</text>
+    <g transform="translate(70 72)">
+      <rect width="264" height="220" fill="#fff"/>
+      <rect width="264" height="35.75" fill="url(#hatch)"/>
+      <rect y="184.25" width="264" height="35.75" fill="url(#hatch)"/>
+      <use xlink:href="#scene" transform="translate(0 35.75) scale(.825)" opacity=".25"/>
+      <rect y="35.75" width="264" height="148.5" fill="#fff" fill-opacity=".65"/>
+      <rect y="35.75" width="264" height="148.5" stroke="#28b485" stroke-width="1.5" fill="none"/>
+      <use xlink:href="#foreground"/>
+      <rect width="264" height="220" stroke="#c08b39" stroke-dasharray="6 4" stroke-width="1.6" fill="none"/>
+    </g>
+    <g transform="translate(446 72)">
+      <rect width="264" height="220" fill="#fff"/>
+      <g clip-path="url(#frame)"><use xlink:href="#scene" transform="translate(-63.5556 0) scale(1.222222)" opacity=".25"/></g>
+      <rect width="264" height="220" fill="#fff" fill-opacity=".65"/>
+      <use xlink:href="#foreground"/>
+      <rect width="264" height="220" stroke="#c08b39" stroke-dasharray="6 4" stroke-width="1.6" fill="none"/>
+      <path d="M-63.55 0H0V220H-63.55Z M264 0H327.55V220H264Z" stroke="#28b485" stroke-dasharray="4 4" fill="#e7f3e9"/>
+      <text x="-32" y="110" font-size="10" text-anchor="middle">Crop</text><text x="296" y="110" font-size="10" text-anchor="middle">Crop</text>
+    </g>
+    <text x="202" y="313" font-size="12" text-anchor="middle">Footage leaves space above and below.</text>
+    <text x="578" y="313" font-size="12" text-anchor="middle">Footage extends beyond the sides.</text>
+    <text x="390" y="340" font-size="13" font-weight="bold" text-anchor="middle">Same element dimensions. Same source aspect ratio. Different content fit.</text>
+    <path d="M96 364H124" stroke="#c08b39" stroke-dasharray="6 4" stroke-width="2"/>
+    <text x="132" y="368" font-size="12">Video element box</text>
+    <rect x="320" y="357" width="24" height="13" fill="url(#hatch)"/>
+    <text x="352" y="368" font-size="12">Unfilled area</text>
+    <path d="M510 364H538" stroke="#28b485" stroke-dasharray="4 4" stroke-width="2"/>
+    <text x="546" y="368" font-size="12">Cropped extension</text>
+    <text x="390" y="400" text-anchor="middle" font-size="11">Illustrative geometry; the foreground is included only to show the effect on the section.</text>
+  </g>
+</svg>

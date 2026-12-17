@@ -3253,3 +3253,1038 @@ checking the file list, actual changes, and generated output.
 
 The general Git commands and commit-review workflow belong in our
 course-wide Git documentation, rather than being repeated here.
+
+
+## Lessons 42–44 — Building the Stories Section
+
+### 1. Story Component — Layout and Circular Text Wrapping
+
+The Stories section introduces reusable testimonials with circular
+photographs, text that follows their shape, and a skewed container.
+Later lessons add animated captions and a shared background video.
+
+The Story component is implemented in `sass/components/_story.scss`.
+The section's overall spacing is managed in `sass/pages/_home.scss`.
+
+#### Reusing the Grid Without Column Classes
+
+Unlike the Features and Tours sections, each testimonial occupies
+its own grid row. It does not require a `col-*` wrapper because
+the Story component manages its own width and horizontal centering.
+
+The following is the structure of the first testimonial, with
+its completed caption included for context:
+
+```html
+<div class="row">
+    <div class="story">
+        <figure class="story__shape">
+            <img src="img/nat-8.jpg" alt="Person on a tour" class="story__img">
+            <figcaption class="story__caption">Mary Smith</figcaption>
+        </figure>
+        <div class="story__text">
+            <h3 class="heading-tertiary u-margin-bottom-small">
+                I had the best week ever with my family
+            </h3>
+            <p>...</p>
+        </div>
+    </div>
+</div>
+```
+
+The caption spelling is normalized here for the example; the paragraph
+is shortened to show the structure rather than the placeholder text.
+
+The row retains the existing grid's maximum width and centering.
+The Story component then establishes its own dimensions within it:
+
+```scss
+width: 75%;
+margin: 0 auto;
+padding: 6rem;
+padding-left: 9rem;
+font-size: $default-font-size;
+```
+
+At the grid's maximum width of 114rem, the story occupies 85.5rem
+(855px with our current 10px root font size). The remaining 28.5rem
+is divided equally between its automatic horizontal margins.
+
+Our inherited `border-box` sizing means the padding is included
+in that declared width. See our earlier notes on box sizing and
+Natours Float Grid Layout for the underlying calculations.
+
+The additional left padding is related to photograph positioning,
+which we will examine separately in Section 2.
+
+The second testimonial repeats the same structure with different
+content. Neither needs a separate component style.
+
+> **Mental model:** The row supplies the available layout space;
+> the Story component decides how much of that space it occupies.
+
+#### Grouping the Photograph and Text
+
+The `<figure>` element groups the photograph and its associated
+`<figcaption>`. The caption supplies a name associated with the
+photograph, while the image's `alt` attribute describes the image.
+The figure is the element we float, shape and clip, rather than
+applying those operations separately to the image and caption.
+
+The `.story__text` element groups the heading and paragraph so
+that their shared counter-skew can be applied once. This follows
+the same general approach as our Features section.
+
+The figure and text wrapper are siblings. This allows the text
+to flow around the floated figure while the photograph and caption
+remain grouped inside it.
+
+#### Creating a Circular Float
+
+The relevant shape declarations are:
+
+```scss
+&__shape {
+    width: 15rem;
+    height: 15rem;
+    float: left;
+
+    shape-outside: circle(50% at 50% 50%);
+    clip-path: circle(50% at 50% 50%);
+}
+```
+
+Other positioning and transform declarations are omitted here
+so we can concentrate on the two shape properties.
+
+The figure has a square layout box measuring 15rem by 15rem.
+With our current root font size, this is 150px by 150px.
+
+The `circle()` function describes a circle using a radius and
+a position:
+
+```text
+circle(50% at 50% 50%)
+       |      |   |
+       |      |   +-- vertical center (Y)
+       |      +------ horizontal center (X)
+       +------------- radius
+```
+
+For our square, the 50% radius is 7.5rem (75px), and the center
+is halfway across and halfway down the box. The diameter is
+therefore 15rem, exactly matching the square's dimensions.
+
+The percentage radius is not necessarily half the width for a
+non-square reference box. CSS calculates it relative to the
+normalized diagonal of the reference box. We do not need that
+calculation for our square photograph container.
+
+#### `shape-outside` vs. `clip-path`
+
+We have already used `clip-path` to create diagonal edges in the
+header and tour photographs. The Stories section introduces a new
+use for the same basic shape syntax: controlling text flow.
+
+A normal left float allows surrounding inline content to wrap
+around its rectangular margin box. `shape-outside` changes the
+shape used for that wrapping. In our case, the lines of text can
+begin closer to the top and bottom of the circle than its middle.
+
+`clip-path` changes the visible region of the figure and its
+contents. It does not, on its own, change how text wraps around
+that figure or change the original box dimensions.
+
+![Comparing circular text wrapping and visible clipping](notes-assets/story-shape-outside.svg)
+
+| Declaration | Visible shape | Text-wrapping boundary |
+| :--- | :--- | :--- |
+| `float: left` only | Square | Rectangle |
+| `shape-outside: circle(...)` | Square | Circle |
+| `clip-path: circle(...)` | Circle | Rectangle |
+| Both shape properties | Circle | Circle |
+
+The diagram isolates the shape operations before applying our
+skew, translation and photograph sizing. Its horizontal bars
+represent illustrative lines of text, not exact word wrapping.
+
+Using `shape-outside` alone can allow text to enter the corners
+of the visible square because those corners are outside the
+circular float area. Using `clip-path` alone leaves unnecessary
+rectangular space around the visible circle. Using both gives
+us matching visible and wrapping boundaries.
+
+`shape-outside` applies to floated elements; it is not a general
+outline or border property. The float must have usable dimensions
+for the shape to have a meaningful area. Our explicit width and
+height establish those dimensions, although other sizing methods
+can also establish them.
+
+There is a small distinction in the default reference boxes:
+`shape-outside` uses the margin box, while `clip-path` uses the
+border box. In this implementation the figure has no margin,
+border or padding, so both circle definitions describe the same
+geometry. If we changed its box model, we would need to consider
+whether the two reference boxes still match.
+
+The text is still laid out in horizontal lines; it does not
+bend along a curve. The available horizontal space changes from
+line to line, and the browser wraps words accordingly.
+
+> **Mental model:** `shape-outside` tells text where it can flow;
+> `clip-path` tells the browser what it can paint.
+
+#### Development Observation — Floats and Apparent Bottom Padding
+
+Our initial testimonial had a shorter paragraph than the course
+example. The photograph appeared unusually close to the bottom
+edge of the story even though the padding declaration was correct.
+
+A floated element is removed from normal block flow while still
+influencing nearby line layout. A normal block container does not
+necessarily include that float when calculating its automatic height.
+If the in-flow text is shorter than the float, the photograph can
+extend into the area that would otherwise look like empty padding.
+
+Extending the placeholder paragraph produced the expected visual
+spacing without changing the story's padding. This was consistent
+with the float-height explanation.
+
+We have previously dealt with containing floats in our custom grid.
+A clearfix or `display: flow-root` on the story would be possible
+ways to ensure the story itself contains its floated photograph
+when the text is shorter. Applying either would be a separate
+implementation decision; we did not add either to the story here.
+
+This may be worth revisiting if testimonials use substantially
+different amounts of text or during responsive design testing.
+
+> **Debugging breadcrumb:** If padding appears incorrect around a
+> floated element, check what is determining the container's height
+> before changing the padding value itself.
+
+### 2. Photograph Positioning and Counter-Skewing
+
+The circular shape determines how the testimonial photograph is
+clipped and how the surrounding text wraps. We now need to position
+that photograph within the story and create the angled appearance
+without distorting the photograph or text.
+
+#### Skewing the Story Container
+
+As in the Features section, we use a transform to create the
+angled edges of a container rather than clipping away its corners.
+This time, the skew is along the X-axis instead of the Y-axis:
+
+```scss
+.story {
+    transform: skewX(-12deg);
+}
+```
+
+`skewX()` shifts points horizontally according to their vertical
+position relative to the transform origin. This produces slanted
+left and right edges while the top and bottom edges remain horizontal.
+The default transform origin is the center of the story box.
+
+The Features section instead uses `skewY(-7deg)`, which produces
+slanted top and bottom edges. In both cases the transform changes
+the visual geometry without changing the original layout footprint.
+
+As before, the parent's transformation also affects its contents.
+We use an equal but opposite angle to restore their orientation:
+
+```scss
+&__shape {
+    transform: translateX(-3rem) skewX(12deg);
+}
+
+&__text {
+    transform: skewX(12deg);
+}
+```
+
+The photograph and its caption share the figure's counter-skew,
+while the heading and paragraph share the text wrapper's counter-skew.
+Neither needs to be counter-skewed individually.
+
+| Element | Transformation | Responsibility |
+| :--- | :--- | :--- |
+| `.story` | `skewX(-12deg)` | Creates the angled testimonial container. |
+| `.story__shape` | `translateX(-3rem) skewX(12deg)` | Repositions the figure and restores its upright orientation. |
+| `.story__text` | `skewX(12deg)` | Restores the upright text. |
+
+The opposite skew angles cancel the distortion of the contents,
+although their positions still depend on their own transform origins
+and the parent's transformation. The counter-skew does not undo the
+skewed appearance of the outer story container.
+
+See the Features section (Lesson 38) for our earlier explanation
+of skewing, counter-skewing and visual versus layout dimensions.
+
+#### Moving the Photograph Without Moving Its Float Boundary
+
+The figure is a left float. Its circular `shape-outside` determines
+where the surrounding lines of text can begin, as discussed in
+Section 1.
+
+We want additional breathing room between the visible photograph
+and the text. Instead of changing the figure's margin, we apply a
+horizontal translation:
+
+```scss
+&__shape {
+    // Other shape declarations omitted.
+    transform: translateX(-3rem) skewX(12deg);
+}
+```
+
+The translation shifts the figure 3rem to the left visually.
+It does not move the float's original layout position or change
+its text-wrapping boundary. The text therefore continues to wrap
+around the shape in its original layout location.
+
+This distinction is useful when positioning a floated element:
+
+| Technique | Effect |
+| :--- | :--- |
+| Adjusting margins | Changes the float's layout relationships and can change how the text wraps around it. |
+| `translateX()` | Moves the rendered figure without moving the original float exclusion area. |
+
+A margin is not inherently incorrect. It is simply a different
+layout tool. Here, translation is useful because we want to move
+the photograph independently of the existing text-wrapping geometry.
+
+The figure and the caption inside it move together. The photograph
+itself will later receive a separate transform to adjust its framing
+inside that figure; that is a different operation from moving the
+whole figure.
+
+> **Mental model:** The float establishes where text wraps. The
+> transform establishes where the photograph is actually drawn.
+
+#### Why the Story Uses 9rem of Left Padding
+
+The following two declarations initially appeared somewhat arbitrary:
+
+```scss
+.story {
+    padding: 6rem;
+    padding-left: 9rem;
+}
+```
+
+The shorthand establishes 6rem of padding on all four sides.
+The later `padding-left` declaration overrides only the left side.
+The additional 3rem compensates for the figure's leftward translation.
+
+![Story left padding, float position and photograph translation](notes-assets/story-padding-translation.svg)
+
+The diagram separates the horizontal translation from the skewing
+so that we can examine the spacing relationship independently.
+The dashed circle represents the original circular float boundary,
+while the solid photograph represents the figure after translation.
+
+```text
+Normal padding          = 6rem
+Additional left padding = 3rem
+Total left padding      = 9rem
+
+Visual figure shift     = -3rem
+Nominal photograph inset = 9rem - 3rem = 6rem
+```
+
+With our current 10px root font size, that is 90px of left padding
+and a 30px leftward shift, giving a nominal inset of 60px.
+
+Without the additional left padding, translating the photograph
+from its original 6rem inset would leave only 3rem of visual space
+on the left in this simplified, unskewed model. Increasing the
+padding to 9rem restores the intended nominal inset while leaving
+the original float boundary farther to the right.
+
+The text still wraps around that original boundary. The visible
+photograph is now farther away from the text, even though the
+figure's float layout has not changed as a result of its transform.
+
+The 3rem is the additional horizontal separation in the simplified
+geometry, not a guaranteed uniform gap around the entire circle.
+Actual line starts depend on the circular exclusion area, font
+metrics and wrapping, and the final skewed edges change the apparent
+inset at different heights.
+
+> **Mental model:** Reserve an extra 3rem in the container, then
+> translate the figure back into that space without moving the
+> boundary that the text uses for wrapping.
+
+#### Sizing the Photograph Within the Figure
+
+The photograph is an actual HTML image rather than a CSS background:
+
+```html
+<figure class="story__shape">
+    <img src="img/nat-8.jpg" alt="Person on a tour" class="story__img">
+    <figcaption class="story__caption">Mary Smith</figcaption>
+</figure>
+```
+
+Our initial image sizing declaration is:
+
+```scss
+&__img {
+    height: 100%;
+}
+```
+
+The image's height follows the figure's defined 15rem height.
+With its width left at `auto`, the image retains its intrinsic
+aspect ratio. A landscape photograph can therefore extend beyond
+the figure horizontally, and the figure's circular clip-path
+controls which portion is visible.
+
+The later image translation and scaling adjust that visible portion
+without changing the figure's size or moving its caption. We will
+examine those transformations and their animation in Section 3.
+
+> **Project note:** Moving the entire figure establishes its position
+> relative to the testimonial text. Moving the image inside the figure
+> establishes the framing of the photograph. These are separate tasks.
+
+### 3. Animated Photograph Captions and CSS Filters
+
+Lesson 43 adds a hover interaction to the Story component. The photograph
+zooms out, darkens and blurs as the person's name fades in and moves
+upward into the center of the circle.
+
+The figure remains stationary during the interaction. Its photograph
+and caption are separate elements, so we can animate them independently.
+
+#### Positioning the Caption Inside the Figure
+
+The caption introduced in Lesson 43 is a sibling of the photograph:
+
+```html
+<figure class="story__shape">
+    <img src="img/nat-8.jpg" alt="Person on a tour" class="story__img">
+    <figcaption class="story__caption">Mary Smith</figcaption>
+</figure>
+```
+
+The figure establishes the positioning reference for the caption:
+
+```scss
+&__shape {
+    // Other shape and transform declarations omitted.
+    position: relative;
+}
+```
+
+The figure is already transformed, which also establishes a containing
+block for absolutely positioned descendants. Adding `position: relative`
+makes the positioning relationship explicit.
+
+The caption is positioned independently of the image:
+
+```scss
+&__caption {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, 20%);
+    color: $color-white;
+    text-transform: uppercase;
+    font-size: 1.7rem;
+    text-align: center;
+    opacity: 0;
+    transition: all .5s;
+}
+```
+
+We have already used absolute positioning and percentage translation
+in the hero header and tour card CTA. Here, we use the same centering
+technique as the destination of an animation rather than its starting
+position.
+
+`top` and `left` refer to the figure's containing block, while the
+percentage translations refer to the caption's own transform reference
+box (its border box in this example).
+
+The negative horizontal translation centers the caption from the start.
+The positive vertical translation places its top edge below the figure's
+center. The caption is initially invisible because its opacity is zero.
+
+#### Moving and Revealing the Caption
+
+The hover rule changes two properties:
+
+```scss
+&:hover &__caption {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+}
+```
+
+![Caption positioning and upward movement](notes-assets/story-caption-movement.svg)
+
+The caption's horizontal position does not change. The vertical
+translation changes from positive 20% to negative 50%, moving the
+caption upward by 70% of its own height.
+
+| Property | Rest | Hovered |
+| :--- | :--- | :--- |
+| `top` | `50%` | `50%` |
+| `left` | `50%` | `50%` |
+| Horizontal translation | `-50%` | `-50%` |
+| Vertical translation | `20%` | `-50%` |
+| `opacity` | `0` | `1` |
+
+There is no change to the caption's original positioning coordinates.
+The translation changes where it is painted relative to those coordinates.
+The opacity transition makes the movement visible as the caption enters
+its final position.
+
+The shaded caption boxes are diagram guides, not actual caption
+backgrounds. The initial caption is shown as a ghost for reference.
+
+The intermediate state in the diagram represents halfway through the
+interpolated property values, not necessarily halfway through the
+transition's duration. Our transition uses the default `ease` timing.
+
+> **Mental model:** Keep the horizontal alignment fixed, move the caption
+> vertically, and reveal it at the same time.
+
+#### Framing the Photograph and Composing Transforms
+
+The photograph has its own transform, separate from the transform on
+its parent figure that we examined in Section 2.
+
+```scss
+&__img {
+    height: 100%;
+    transform: translateX(-4rem) scale(1.4);
+    transition: all .5s;
+}
+```
+
+With an automatic width, the image retains its intrinsic proportions.
+Because the photographs are wider than they are tall, the image can
+extend beyond the square figure. The circular clipping boundary hides
+that excess.
+
+The horizontal translation adjusts the framing within the circle.
+The initial scale enlarges the image to 140% of its untransformed size,
+without changing the figure's dimensions or text-wrapping boundary.
+
+During hover, we reduce the scale while keeping the same translation:
+
+```scss
+&:hover &__img {
+    transform: translateX(-4rem) scale(1);
+    filter: blur(3px) brightness(80%);
+}
+```
+
+![Photograph transform composition and filter effects](notes-assets/story-image-transform-filters.svg)
+
+A particularly important detail is that `transform` is one CSS property.
+Its value is a list of transformation functions, not a collection of
+independently cascading declarations.
+
+If we wrote only the following in the hover rule:
+
+```scss
+transform: scale(1);
+```
+
+then the hover declaration would replace the entire original transform
+value. The horizontal translation would be lost and the image would
+shift within the circle as well as changing scale.
+
+Repeating `translateX(-4rem)` preserves the framing adjustment while
+allowing the scale to animate. Returning to `scale(1)` removes the
+magnification; it does not remove the remaining translation.
+
+Transform order matters as well. Viewed in fixed parent coordinates,
+`translateX(-4rem) scale(1.4)` scales around the default centered
+transform origin and then translates the result. Reversing the function
+order would also scale the translation distance. We keep the same
+function order in both animation states.
+
+The diagram uses a simplified landscape and illustrative image
+proportions to isolate these effects. It is not a capture of the actual
+testimonial photograph.
+
+> **Mental model:** When changing one function in a `transform` list,
+> preserve the other functions that should remain in effect.
+
+#### CSS Filters — Softening the Photograph
+
+This is our first use of CSS image-processing filters. The effects are
+similar to familiar Photoshop adjustments, but here they are applied
+at render time without modifying the original image file.
+
+```scss
+filter: blur(3px) brightness(80%);
+```
+
+| Function | Effect |
+| :--- | :--- |
+| `blur(3px)` | Softens image detail with a Gaussian blur. |
+| `brightness(80%)` | Multiplies the image's color intensities by 0.8, making it darker. |
+
+The blur value controls the strength of the Gaussian blur (technically
+its standard deviation). We do not need to calculate the filter's
+underlying mathematics to use it.
+
+Brightness is not opacity. Reducing brightness darkens the pixels,
+whereas reducing opacity would allow the background behind the image
+to show through. The two filter functions are applied in their listed
+order: blur first, then brightness.
+
+The filter is applied to `.story__img`, not to the figure or the entire
+story. The caption is a sibling of the image, so it remains sharp and
+white as the photograph softens beneath it. The figure's clip-path
+continues to constrain the visible result to the circle.
+
+No filter is specified on the resting image, so its initial filter
+value is `none`. For this transition, the browser can interpolate from
+that state using the equivalent neutral filter values:
+
+| Filter | Rest (neutral) | Hovered |
+| :--- | :--- | :--- |
+| Blur | `blur(0)` | `blur(3px)` |
+| Brightness | `brightness(100%)` | `brightness(80%)` |
+
+We do not need to explicitly add the neutral filter list to the base
+rule. It explains how the browser transitions between the two states.
+
+#### Coordinating the Hover Interaction
+
+As with our Tour cards, the parent component detects the hover state
+while its descendants animate. The Sass selectors:
+
+```scss
+&:hover &__caption { ... }
+&:hover &__img { ... }
+```
+
+compile into descendant selectors:
+
+```css
+.story:hover .story__caption { ... }
+.story:hover .story__img { ... }
+```
+
+Hovering anywhere over the story can therefore trigger the interaction,
+not just hovering over the photograph itself.
+
+Both the image and caption have `transition: all .5s` in their base
+rules. This animates the changed properties when entering and leaving
+hover, rather than animating only the initial reveal. The default timing
+function is shared, so the caption and image effects progress together.
+
+The layout, circular float boundary and clipping shape remain unchanged
+throughout the interaction. There is no JavaScript managing the states.
+
+We will record the instructor's additional `backface-visibility` rendering
+workaround in our development observations rather than treating it as a
+requirement for this animation.
+
+> **Mental model:** One hover state coordinates several independent
+> visual changes without moving the surrounding layout.
+
+### 4. HTML Background Video
+
+The Stories section uses an HTML video as its moving background. Unlike
+our earlier photographic backgrounds, the video is an actual element
+in the document rather than a CSS `background-image`.
+
+HTML handles playback and media selection; CSS handles the video's
+position, dimensions and appearance.
+
+#### Video Structure
+
+The Background Video component is placed at the beginning of the
+Stories section, alongside the heading and testimonial rows:
+
+```html
+<section class="section-stories">
+    <div class="bg-video">
+        <video class="bg-video__content" autoplay muted loop>
+            <source src="img/video.mp4" type="video/mp4">
+            <source src="img/video.webm" type="video/webm">
+            Your browser is not supported!
+        </video>
+    </div>
+
+    <!-- Section heading and testimonial rows follow. -->
+</section>
+```
+
+The `.bg-video` wrapper provides an independently styled background
+layer. The `.bg-video__content` class targets the video itself. This
+separation lets us position and fade the background layer independently
+of how the footage is sized inside it.
+
+The wrapper does not have to precede the heading to work as a background.
+That relationship is established through CSS positioning and stacking,
+which we will examine in Section 5.
+
+#### Playback Attributes
+
+The video element supplies the playback functionality without requiring
+JavaScript:
+
+| Attribute | Purpose |
+| :--- | :--- |
+| `autoplay` | Requests playback as soon as the browser is ready. |
+| `muted` | Starts the video with its audio muted. |
+| `loop` | Restarts the video when it reaches the end. |
+| `controls` | Displays native playback controls when present; omitted here. |
+
+These are boolean HTML attributes. Their presence enables the feature;
+removing the attribute disables it. For example, `autoplay="false"`
+would still enable autoplay because the attribute is present.
+
+Browsers commonly restrict automatic playback with sound. Muting the
+video makes it more likely that autoplay will be permitted, but it
+is still subject to browser policies and user settings.
+
+Since our video is decorative rather than the main content, we omit
+the visible playback controls in the course implementation. The
+heading, testimonials and link remain usable independently of playback.
+
+#### Alternative Video Sources
+
+Instead of specifying a single `src` on the video element, we provide
+two alternatives using the `<source>` element:
+
+```html
+<source src="img/video.mp4" type="video/mp4">
+<source src="img/video.webm" type="video/webm">
+```
+
+- `src` identifies the media file, relative to the HTML document.
+- `type` identifies its media type so the browser can skip formats
+  it knows it cannot play.
+
+MP4 and WebM are media container formats. The encoded video and audio
+streams inside them also affect playback compatibility. A file extension
+alone does not guarantee that a browser can decode a particular video.
+
+The browser considers the alternatives in their listed order, trying
+another source when necessary. It does not play both files at once or
+necessarily download both complete videos.
+
+Our MP4 source is listed first, with WebM available as an alternative.
+This resembles providing alternative resources for an image, but here
+the purpose is media playback compatibility rather than image layout.
+
+#### Fallback Content
+
+The text inside the video element, after the sources, is fallback
+content for browsers that do not support the `<video>` element:
+
+```html
+Your browser is not supported!
+```
+
+This is not a general playback error message. A modern browser that
+supports `<video>` may still fail to load or play either source, without
+showing this fallback text.
+
+Because the footage is decorative, the section's foreground content
+should remain readable even when playback is unavailable.
+
+For a later accessibility and responsive-design review, we can consider
+inline playback on mobile (`playsinline`), a static background alternative,
+and a way to pause or avoid continuous motion. These are review items,
+not changes made during this lesson.
+
+> **Mental model:** The video element provides the media and playback;
+> the Background Video component provides its presentation as a
+> background layer.
+
+### 5. Background Video — Positioning, Layering, and Sizing
+
+The Background Video component turns the Stories section into a moving
+background without changing the layout of the testimonials. We already
+have the necessary HTML from Section 4; the remaining work is to size,
+position and layer it correctly.
+
+#### Establishing the Containing Block
+
+The section-level styling in `sass/pages/_home.scss` is now:
+
+```scss
+.section-stories {
+    position: relative;
+    padding: 15rem 0;
+}
+```
+
+The original solid background color has been removed. The padding
+continues to provide space above and below the section content.
+
+As with the header and the Tour card faces, `position: relative`
+establishes a positioning reference for an absolutely positioned child.
+The section itself remains in normal document flow.
+
+The new component in `sass/components/_bg-video.scss` begins with:
+
+```scss
+.bg-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+
+    z-index: -1;
+    opacity: .15;
+}
+```
+
+The component is a direct child of `.section-stories`, alongside the
+heading, testimonial rows and final link. It fills the section's
+containing block (the padding box), including its vertical padding.
+
+Because the video container is absolutely positioned, it does not
+contribute to the section's normal-flow height. The heading, rows,
+call to action and section padding determine that height instead.
+If we add another testimonial, the video container can grow with the
+section without needing a separate height adjustment.
+
+#### Layering the Video Behind the Content
+
+Positioning alone places the video over the same area as the content.
+The `z-index: -1` declaration places its stacking context behind the
+foreground content in our current page structure.
+
+![Background video positioning and paint layers](notes-assets/story-video-layering.svg)
+
+The diagram separates the overlapping layers to make their relationship
+visible. In the actual page, they occupy the same section area.
+
+The heading, story components and link are siblings of `.bg-video`,
+not descendants of it. The video's opacity therefore does not dim them.
+
+There is an important distinction between a containing block and a
+stacking context:
+
+- `position: relative` gives the section a positioning reference.
+- A positioned element with a non-auto `z-index` creates a stacking
+  context. Opacity below 1 also creates a stacking context.
+- Our section's relative positioning alone does not establish a new
+  stacking context. The video is stacked within the nearest ancestor
+  stacking context, not necessarily within the section alone.
+
+This is why a negative `z-index` is not a universal guarantee that an
+element will remain visible behind its siblings. An opaque ancestor
+background painted above it can hide it entirely.
+
+Removing the section's solid grey background allows the negatively
+stacked video to show through in our current implementation. If this
+component is reused in a different stacking arrangement, we may need
+to revisit that decision. For example, `isolation: isolate` on the
+section could establish a local stacking context. We have not added
+that declaration to the current implementation.
+
+> **Mental model:** Positioning determines where the video goes;
+> stacking determines which elements are painted in front of it.
+
+#### Video Opacity and Translucent Testimonials
+
+The video is deliberately subdued:
+
+```scss
+opacity: .15;
+```
+
+At 15% opacity, the video contributes only a small portion of the
+visible background color. The surrounding page background remains
+visible through it, giving us a softer backdrop for the text.
+
+We also changed the story's original solid white background:
+
+```scss
+// Original.
+background-color: $color-white;
+
+// Updated.
+background-color: rgba($color-white, .6);
+```
+
+This gives the white background 60% alpha, allowing some of the
+already subdued video to show through the story panels.
+
+| Declaration | What becomes translucent |
+| :--- | :--- |
+| `opacity: .15` on `.bg-video` | The entire video component. |
+| `rgba($color-white, .6)` on `.story` | Only the story's white background. |
+
+Setting `opacity: .6` on the story instead would also fade its text,
+photograph, caption and shadow as a group. Using a translucent color
+keeps those independently styled elements unaffected by the background
+alpha.
+
+This is another application of the alpha distinction we explored in
+the Tours section. No blending mode is needed here.
+
+#### Sizing the Video Element and Its Footage
+
+The video element has its own sizing rule inside the component:
+
+```scss
+&__content {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+}
+```
+
+There are three distinct boxes or areas to consider:
+
+1. The Stories section determines the overall available area.
+2. The `.bg-video` wrapper and `.bg-video__content` element fill it.
+3. The footage has its own natural dimensions and aspect ratio.
+
+Giving the video element a width and height does not necessarily make
+the footage fill the resulting box. Browsers normally render video
+with `object-fit: contain` by default. If the proportions differ,
+unused space can remain above and below or beside the picture.
+
+![Video element dimensions versus fitted video content](notes-assets/story-video-object-fit.svg)
+
+During Lesson 44, our footage began below the heading, while the
+instructor's footage began nearer the heading. The difference looked
+like a positioning error. We checked the relative and absolute
+positioning rules and the HTML hierarchy, which were already correct.
+
+Adding `object-fit: cover` when the instructor introduced it solved
+the visible problem. It was the fitting of the video content within
+its box, not the position of the box itself, that needed changing.
+
+The diagram uses a wide video inside a taller section to illustrate
+the effect. Its dimensions and landscape are illustrative, and the
+footage is made more visible for clarity. It is not a browser capture.
+
+#### Comparing the Two Cover Properties
+
+We already encountered the same proportional sizing principle when
+styling the Tour card photographs (Lessons 39–41, Section 2).
+
+| Property | Applied to | What it fits |
+| :--- | :--- | :--- |
+| `background-size: cover` | An element with a CSS background image | The background image within its positioning area. |
+| `object-fit: cover` | A replaced element, such as an image or video | The media content within the element's content box. |
+
+Both preserve the media's aspect ratio while filling the available
+area. Anything extending beyond the fitted area is cropped rather
+than stretched. See our earlier background sizing diagram for the
+underlying scaling principle.
+
+The video is a replaced element: its visible content comes from an
+external media resource. `object-fit` controls the fit of that content,
+not the layout dimensions of the element itself. It does not work
+as a general sizing rule for ordinary containers such as a `div`.
+
+The related `object-position` property controls which portion of the
+footage stays visible when cropping occurs. Its default is centered
+(`50% 50%`), unlike the default top-left `background-position` we
+encountered on the Tour cards. We leave it unchanged here.
+
+> **Mental model:** Width and height establish the frame;
+> `object-fit` determines how the footage fills that frame.
+
+#### Overflow and Browser Testing
+
+The instructor also added `overflow: hidden` to the background video
+wrapper. We did not observe the overflow problem in our browser, so
+we retained the working implementation without that declaration.
+
+`object-fit: cover` already clips the fitted media content to the
+video element's content box. Wrapper overflow clipping is a separate
+operation and could still be useful if the element's own box or other
+children extend outside the wrapper in a different layout.
+
+We have not established whether the instructor's issue was a browser
+bug or a difference in the layout. We can revisit the safeguard
+when testing other viewport sizes and browsers.
+
+### 6. Architectural Decisions and Debugging Breadcrumbs
+
+The Stories section adds two reusable components while continuing to
+use the layout, typography, buttons and utilities established in
+previous lessons.
+
+#### Reusing the Existing Architecture
+
+The new styles are divided between three Sass partials:
+
+| Partial | Responsibility |
+| :--- | :--- |
+| `pages/_home.scss` | Section spacing and the positioning reference for the background video. |
+| `components/_story.scss` | Testimonial layout, photograph positioning and hover interactions. |
+| `components/_bg-video.scss` | Background video positioning, layering and content fitting. |
+
+Both components are imported through `main.scss`. Adding a second
+story requires only another instance of the existing HTML structure;
+no additional component styles are needed.
+
+The section's heading, grid rows and final call to action reuse our
+existing styles. The CTA is placed outside the testimonial rows:
+
+```html
+<div class="u-center-text u-margin-top-huge">
+    <a href="#" class="btn-text">Read all stories &rarr;</a>
+</div>
+```
+
+The wrapper handles alignment and spacing, while `btn-text` supplies
+the appearance and hover behavior already used in the About section.
+
+#### Debugging Breadcrumb — Independent Button Components
+
+When we first added the CTA, its text appeared uppercase and its
+bottom border had rounded ends. The link had accidentally retained
+the `btn` class alongside `btn-text` when copied from an earlier CTA.
+
+Both classes were matching the same element. The regular button's
+uppercase text and rounded corners were being combined with the text
+button's styling.
+
+Removing `btn` restored the expected appearance without changing
+`_button.scss`.
+
+This reinforces the distinction discussed in our Tours documentation:
+
+- `btn btn--green` combines a base component with a modifier.
+- `btn-text` is an independent component, not a modifier of `btn`.
+
+> **Debugging breadcrumb:** When a reusable component looks wrong,
+> check which classes are applied before rewriting its styles.
+
+#### Browser Rendering and Compatibility Decisions
+
+During Lesson 43, the instructor added `backface-visibility: hidden`
+to the photograph and caption to address animation rendering glitches.
+We did not reproduce those glitches and retained our implementation
+without the additional declarations.
+
+This differs from our use of `backface-visibility` in the Tours
+section, where hiding the reverse surfaces of rotating card faces
+is part of the intended interaction.
+
+During Lesson 44, the instructor also added `overflow: hidden` to the
+background video container. As discussed in Section 5, our video
+remained within the intended area after applying `object-fit: cover`,
+so we did not add the extra clipping rule at this stage.
+
+These are observations from our current browser, not confirmation
+that the original rendering problems have been resolved everywhere.
+We can revisit both decisions during responsive design and browser
+compatibility testing.
+
+> **Project note:** Understand the purpose of a workaround and test
+> the behavior before deciding whether the declaration is necessary.

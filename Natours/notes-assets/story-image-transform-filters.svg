@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-labelledby="title desc">
+<title id="title">Image transforms and filters</title><desc id="desc">Compare resting image scale, correct hover transform and an incorrect hover transform that loses the horizontal translation.</desc>
+<style>text{font-family:system-ui,Segoe UI,Arial,sans-serif;fill:#243a34} .heading{font-size:24px;font-weight:700} .sub{font-size:16px;font-weight:600} .body{font-size:14px} .small{font-size:12px} .mono{font-family:Consolas,monospace;font-size:14px} .muted{fill:#52665e} .white{fill:#fff} .amber{fill:#925b19} </style>
+<rect x="1" y="1" width="898" height="438" rx="14" fill="#f7faf8" stroke="#cbd9d1"/>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b8e7e8"/><stop offset="1" stop-color="#e2efe6"/></linearGradient>
+  <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#64b5b4"/><stop offset="1" stop-color="#1f777e"/></linearGradient>
+  <g id="landscape">
+    <rect width="210" height="140" fill="url(#sky)"/>
+    <path d="M0 65L28 28 49 50 79 15 105 45 133 27 168 50 194 24 210 42V140H0Z" fill="#60887c"/>
+    <path d="M0 75L25 56 56 73 86 52 121 72 149 53 183 66 210 45V140H0Z" fill="#285b4e"/>
+    <path d="M0 89Q80 73 130 86T210 79V140H0Z" fill="url(#water)"/>
+    <path d="M0 104Q40 98 74 104T143 103T210 101M13 120Q52 114 93 120T170 119" stroke="#c8ede1" stroke-width="1.5" fill="none" opacity=".7"/>
+    <path d="M81 140L104 100 128 140Z" fill="#413e37"/><path d="M98 140L105 110 112 140Z" fill="#b16842"/>
+    <circle cx="105" cy="86" r="6" fill="#e1b397"/><path d="M96 104L99 92Q105 90 111 92L115 104Z" fill="#9f4d35"/>
+  </g>
+  <filter id="soft" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.8"/><feComponentTransfer><feFuncR type="linear" slope=".8"/><feFuncG type="linear" slope=".8"/><feFuncB type="linear" slope=".8"/></feComponentTransfer></filter>
+  <clipPath id="round"><circle cx="70" cy="70" r="70"/></clipPath>
+</defs>
+<text x="24" y="34" class="heading" text-anchor="start">Photograph framing — keep the translation</text>
+<text x="24" y="57" class="body muted" text-anchor="start">The figure stays fixed while the image inside it changes scale and appearance.</text>
+<rect x="17" y="76" width="278" height="318" rx="9" fill="#fff" stroke="#d9e3dd"/>
+<text x="156" y="101" class="sub" text-anchor="middle">Rest</text>
+<g transform="translate(102.8 148.8) scale(.76)">
+<rect x="-79.333" y="-28.0" width="294.0" height="196.0" rx="1" fill="#e8eee9" stroke="#80998b" stroke-width="1.6" stroke-dasharray="5 4"/>
+<g clip-path="url(#round)"><g transform="translate(67.667 70) scale(1.4) translate(-105 -70)"><use href="#landscape" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#landscape" /></g></g>
+<circle cx="70" cy="70" r="70" fill="none" stroke="#26765d" stroke-width="2"/>
+<path d="M67.667 -33.0 v10" stroke="#a9631f" stroke-width="2.4"/>
+</g>
+<text x="156" y="300" class="mono" text-anchor="middle">translateX(−4rem)</text>
+<text x="156" y="321" class="mono" text-anchor="middle">scale(1.4)</text>
+<text x="156" y="342" class="small" text-anchor="middle">filter: none</text>
+<text x="156" y="374" class="small muted" text-anchor="middle">Enlarged, sharp photograph</text>
+<rect x="311" y="76" width="278" height="318" rx="9" fill="#fff" stroke="#d9e3dd"/>
+<text x="450" y="101" class="sub" text-anchor="middle">Correct hover</text>
+<g transform="translate(396.8 148.8) scale(.76)">
+<rect x="-37.333" y="0" width="210" height="140" rx="1" fill="#e8eee9" stroke="#80998b" stroke-width="1.6" stroke-dasharray="5 4"/>
+<g clip-path="url(#round)"><g transform="translate(67.667 70) scale(1) translate(-105 -70)"><use href="#landscape" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#landscape" filter="url(#soft)"/></g></g>
+<circle cx="70" cy="70" r="70" fill="none" stroke="#26765d" stroke-width="2"/>
+<path d="M67.667 -5 v10" stroke="#a9631f" stroke-width="2.4"/>
+<text x="70" y="66" text-anchor="middle" font-size="15" font-weight="600" style="fill:#fff">MARY</text><text x="70" y="85" text-anchor="middle" font-size="15" font-weight="600" style="fill:#fff">SMITH</text>
+</g>
+<text x="450" y="300" class="mono" text-anchor="middle">translateX(−4rem)</text>
+<text x="450" y="321" class="mono" text-anchor="middle">scale(1)</text>
+<text x="450" y="342" class="small" text-anchor="middle">blur(3px) brightness(80%)</text>
+<text x="450" y="374" class="small muted" text-anchor="middle">Same offset; sharp caption</text>
+<rect x="605" y="76" width="278" height="318" rx="9" fill="#fff" stroke="#d9e3dd"/>
+<text x="744" y="101" class="sub" text-anchor="middle">If translation is omitted</text>
+<g transform="translate(690.8 148.8) scale(.76)">
+<rect x="0" y="0" width="210" height="140" rx="1" fill="#e8eee9" stroke="#80998b" stroke-width="1.6" stroke-dasharray="5 4"/>
+<g clip-path="url(#round)"><g transform="translate(105 70) scale(1) translate(-105 -70)"><use href="#landscape" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#landscape" filter="url(#soft)"/></g></g>
+<circle cx="70" cy="70" r="70" fill="none" stroke="#26765d" stroke-width="2"/>
+<path d="M105 -5 v10" stroke="#a9631f" stroke-width="2.4"/>
+<text x="70" y="66" text-anchor="middle" font-size="15" font-weight="600" style="fill:#fff">MARY</text><text x="70" y="85" text-anchor="middle" font-size="15" font-weight="600" style="fill:#fff">SMITH</text>
+</g>
+<text x="744" y="300" class="mono" text-anchor="middle">Translation lost</text>
+<text x="744" y="321" class="mono" text-anchor="middle">scale(1)</text>
+<text x="744" y="342" class="small" text-anchor="middle">blur(3px) brightness(80%)</text>
+<text x="744" y="374" class="small muted" text-anchor="middle">Image shifts within the circle</text>
+<text x="24" y="419" class="small muted" text-anchor="start">Dashed outline: transformed image box</text>
+<text x="363" y="419" class="small muted" text-anchor="start">Green circle: fixed clipping boundary</text>
+<text x="666" y="419" class="small muted" text-anchor="start">Amber tick: image center X</text>
+</svg>

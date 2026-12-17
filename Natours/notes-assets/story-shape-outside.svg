@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="592" viewBox="0 0 780 592" role="img" aria-labelledby="title desc">
+<title id="title">Circular wrapping and clipping are independent</title>
+<desc id="desc">Four panels compare a normal square float, circular shape-outside alone, circular clip-path alone, and both. Dashed amber outlines show the wrapping boundary. Text lines shorten around that boundary, while the green photograph's visible shape is controlled by clipping.</desc>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cce9e6"/><stop offset="1" stop-color="#65a9a0"/></linearGradient>
+ <g id="photo"><rect width="116" height="116" fill="url(#sky)"/><path d="M0 70 L29 36 47 56 77 25 116 66 V116 H0Z" fill="#438679"/><path d="M0 80 L39 59 67 79 91 51 116 72 V116 H0Z" fill="#276153"/><path d="M0 87 Q40 80 116 87 V116 H0Z" fill="#78b8b0"/><path d="M0 100 Q35 95 75 102 T116 99" fill="none" stroke="#d4f1ed" stroke-width="2" opacity=".7"/></g>
+ <clipPath id="circleClip"><circle cx="58" cy="58" r="58"/></clipPath>
+</defs>
+<rect x="1" y="1" width="778" height="590" rx="12" fill="#f7faf9" stroke="#c8d8d2"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#243d36">
+ <text x="24" y="33" font-size="22" font-weight="bold">One float, two independent shape properties</text>
+ <text x="24" y="55" font-size="13" fill="#4b625b">The same square box and circular geometry in every example.</text>
+<g transform="translate(24 77)"><rect width="358" height="206" rx="8" fill="#fff" stroke="#c8d8d2"/>
+<text x="14" y="23" font-size="16" font-weight="bold">1. Normal float</text><text x="14" y="42" font-size="12" font-family="monospace" fill="#526b63">float: left</text>
+<g transform="translate(14 55)">
+<rect width="116" height="116" fill="#eef3f1" stroke="#a5b8b1" stroke-dasharray="3 3"/>
+<use href="#photo" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#photo"/>
+<rect x="121.0" y="4" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="20" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="36" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="52" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="68" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="84" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="100" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="0.0" y="116" width="312.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect width="116" height="116" fill="none" stroke="#b46d13" stroke-width="2" stroke-dasharray="5 4"/>
+</g>
+<text x="14" y="194" font-size="12" fill="#4b625b">Square image; rectangular wrapping</text></g>
+<g transform="translate(398 77)"><rect width="358" height="206" rx="8" fill="#fff" stroke="#c8d8d2"/>
+<text x="14" y="23" font-size="16" font-weight="bold">2. Circular wrapping only</text><text x="14" y="42" font-size="12" font-family="monospace" fill="#526b63">shape-outside: circle(...)</text>
+<g transform="translate(14 55)">
+<rect width="116" height="116" fill="#eef3f1" stroke="#a5b8b1" stroke-dasharray="3 3"/>
+<use href="#photo" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#photo"/>
+<rect x="98.3" y="4" width="227.7" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="112.6" y="20" width="213.4" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="119.3" y="36" width="206.7" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="52" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="120.1" y="68" width="205.9" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="114.8" y="84" width="211.2" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="103.0" y="100" width="223.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="0.0" y="116" width="312.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<circle cx="58" cy="58" r="58" fill="none" stroke="#b46d13" stroke-width="2" stroke-dasharray="5 4"/>
+</g>
+<text x="14" y="194" font-size="12" fill="#4b625b">Text enters the uncut square corners</text></g>
+<g transform="translate(24 299)"><rect width="358" height="206" rx="8" fill="#fff" stroke="#c8d8d2"/>
+<text x="14" y="23" font-size="16" font-weight="bold">3. Circular clipping only</text><text x="14" y="42" font-size="12" font-family="monospace" fill="#526b63">clip-path: circle(...)</text>
+<g transform="translate(14 55)">
+<rect width="116" height="116" fill="#eef3f1" stroke="#a5b8b1" stroke-dasharray="3 3"/>
+<use href="#photo" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#photo" clip-path="url(#circleClip)"/>
+<rect x="121.0" y="4" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="20" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="36" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="52" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="68" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="84" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="100" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="0.0" y="116" width="312.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect width="116" height="116" fill="none" stroke="#b46d13" stroke-width="2" stroke-dasharray="5 4"/>
+</g>
+<text x="14" y="194" font-size="12" fill="#4b625b">Circle visible; rectangular gap remains</text></g>
+<g transform="translate(398 299)"><rect width="358" height="206" rx="8" fill="#fff" stroke="#c8d8d2"/>
+<text x="14" y="23" font-size="16" font-weight="bold">4. Both properties</text><text x="14" y="42" font-size="12" font-family="monospace" fill="#526b63">shape-outside + clip-path</text>
+<g transform="translate(14 55)">
+<rect width="116" height="116" fill="#eef3f1" stroke="#a5b8b1" stroke-dasharray="3 3"/>
+<use href="#photo" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#photo" clip-path="url(#circleClip)"/>
+<rect x="98.3" y="4" width="227.7" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="112.6" y="20" width="213.4" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="119.3" y="36" width="206.7" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="121.0" y="52" width="205.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="120.1" y="68" width="205.9" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="114.8" y="84" width="211.2" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="103.0" y="100" width="223.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<rect x="0.0" y="116" width="312.0" height="7" rx="2" fill="#51685f" opacity=".83"/>
+<circle cx="58" cy="58" r="58" fill="none" stroke="#b46d13" stroke-width="2" stroke-dasharray="5 4"/>
+</g>
+<text x="14" y="194" font-size="12" fill="#4b625b">Visible and wrapping boundaries match</text></g>
+<g transform="translate(25 538)">
+ <path d="M0 0 H30" stroke="#b46d13" stroke-width="2" stroke-dasharray="5 4"/><text x="38" y="4" font-size="12">Wrapping boundary</text>
+ <path d="M195 0 H225" stroke="#a5b8b1" stroke-dasharray="3 3"/><text x="233" y="4" font-size="12">Original square box</text>
+ <rect x="397" y="-4" width="30" height="7" rx="2" fill="#51685f"/><text x="435" y="4" font-size="12">Illustrative text line</text>
+</g>
+<text x="25" y="572" font-size="12" fill="#4b625b">The float remains square in layout; clipping and the float area are separate effects.</text>
+</g></svg>
